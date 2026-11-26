@@ -8,12 +8,15 @@ prompts (H5). Week 3 is merged into `main`.
 
 ## Done this week
 
-Nothing yet. No week-4 result exists.
+L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`).
 
 ## Results
 
-[[TBD: results as runs finish]]
+Per object, test split (90 AI vs 2,580 real objects), run task3_detection_natural: L3 AUROC 0.976
+[0.959, 0.988] against real objects, but 0.782 [0.727, 0.838] against real objects pasted into the
+same boxes (0.881 [0.835, 0.926] when pastes are training negatives). 249 training positives, one
+generator. C2 sham-box rate [[TBD]].
 
 ## Next
 
-L3 crop classifier first (CPU, uses the CLIP features saved in week 3).
+Composed systems: joint AP, calibration, abstention.

@@ -20,6 +20,7 @@ STAGES = {
     "insert": "generate + verify in rounds until every edit passed or ran out of attempts",
     "detect": "run the four detector families",
     "forensics": "run hand-crafted and learned forensic methods",
+    "cropcls": "L3 crop classifier: CLIP features + logistic regression (CPU)",
     "compose": "pair detections with origin scores; abstention",
     "postproc": "derive robustness variants of test images",
     "evaluate": "compute metrics with grouped bootstrap CIs",
@@ -45,6 +46,7 @@ IMPLEMENTED = {
     "spots",
     "editaudit",
     "vlm",
+    "cropcls",
 }
 
 

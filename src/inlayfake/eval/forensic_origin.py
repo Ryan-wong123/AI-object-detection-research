@@ -44,7 +44,12 @@ UNIVFD_MODES = {
 }
 
 
+CROPCLS_MODES = {"crop": ("instance", "crop_logit")}  # L3 variants: crop_cls, crop_cls_paste
+
+
 def modes_for(method: str) -> dict[str, tuple[str, str]]:
+    if method.startswith("crop_cls"):
+        return CROPCLS_MODES
     if method == "univfd":
         return UNIVFD_MODES
     if method == "trufor":

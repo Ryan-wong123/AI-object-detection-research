@@ -5,6 +5,7 @@
 > | Item | State |
 > |---|---|
 > | Last updated | 2026-11-27 (audit done, no deadline; work paused 27 Oct to 27 Nov) |
+> | L3 crop classifier | 2026-11-26/27 (run task3_detection_natural, stages cropcls + evaluate_origin, CPU, from the saved CLIP features): Table 3 rows added (AUROC 0.976 vs real objects; 0.782 vs C3 pastes, 0.881 when pastes are training negatives); C2 sham-box rate [[TBD]]; no result yet for H4 |
 > | H3 and H5 (Stage 2 baseline) | 2026-10-26 (evaluate_origin 09:15Z UTC): §7.4 Table 3 + finding (TruFor region-pooled AUROC 0.907, but 0.532 vs C3 pastes, flags 44% of C2 sham boxes: detects editing, not AI origin), §7.6 forensic and detector controls, §7.7 Table 6 + finding (VLMs: no false-AI claims, 1/90 AI objects called AI), Abstract H3 and H5-baseline clauses. Waiting: Table 4 (composed systems), L3, origin-aware prompts, false detections in C2 boxes [[TBD]] |
 > | Learned forensics | 2026-10-26: TruFor (L1, authors' code and weights) and UnivFD (L2, CLIP ViT-L/14 + authors' probe; object crops 1.3× resized to 224, a stated deviation from UnivFD's crop-only protocol) implemented and CPU-tested; 2026-10-26 run on all 2,315 images (TruFor 4:16, UnivFD 2:38; weights MD5-checked); origin metrics (H3) not computed yet [[TBD]]. §5 text unchanged (already describes them) |
 > | Task 3 detection | 2026-10-23 (run task3_detection_natural, frozen ledger data/inlayfake_v4, 2,315 images): 4 detectors and 5 hand-crafted forensic methods complete on C0–C4; detector time ≈ 47 min (Grounding DINO 41:45), forensics 5:05. 2026-10-25: H1/H2 evaluated (§7.2 Tables 2c/2d, §7.3 Table 2e; Abstract H1/H2 sentences filled; §6 strata defined). H1: confidence AUROC 0.41–0.45 vs same-class photographed, 0.51–0.57 vs C3 paste. H2: C4 − C2 flip excess on uncovered objects +0.5/+1.0 pp (RT-DETR/Grounding DINO), n.s. for CNNs. Figure 2 (H2 by distance, 2026-10-25: Grounding DINO excess over C2 persists at 1–4 box lengths; Faster R-CNN changes nothing beyond half a box length); TruFor/UnivFD and Stage 2 prompts not yet run |
@@ -680,6 +681,10 @@ the results file. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T0
 | L2 UnivFD | image-level | 0.598 [0.546, 0.645] | 0.480 [0.445, 0.513] | 11.1% | 64.1% [52.6, 77.2] | 78.9% | 76.7% [67.8, 85.6] |
 | L2 UnivFD | object crop | 0.675 [0.617, 0.731] | 0.334 [0.269, 0.406] | 4.4% | 52.1% [46.1, 58.3] | 92.2% | 94.4% [90.0, 98.9] |
 | L2 UnivFD | instance-conditioned | 0.603 [0.539, 0.667] | 0.394 [0.335, 0.452] | 5.6% | 58.6% [51.2, 65.1] | 87.8% | 88.9% [82.2, 95.6] |
+| L3 crop classifier (negatives: photographed) | object crop | 0.976 [0.959, 0.988] | 0.782 [0.727, 0.838] | 93.3% | 4.1% [3.0, 5.6] | 58.9% | [[TBD: needs crop features of the edit boxes]] |
+| L3 crop classifier (negatives: photographed + pasted) | object crop | 0.979 [0.963, 0.992] | 0.881 [0.835, 0.926] | 93.3% | 4.2% [2.7, 5.8] | 37.8% | [[TBD: needs crop features of the edit boxes]] |
+
+**L3 rows** <!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, evaluate_origin 2026-11-26T16:53:29Z, file:paper/results/task3_h3_origin.csv, task4_crop_cls_model.json -->
 
 **Finding (H3 partly supported).** Scoring each object instead of the image is what makes a
 forensic method useful here: TruFor pooled over the object mask reaches AUROC 0.907 and catches
@@ -691,10 +696,19 @@ The controls change what TruFor's number means. Against real objects pasted into
 it is at chance (0.532 [0.469, 0.594]): it flags 71% of the pasted photographs, and 44% of the
 sham-edit boxes that contain only repainted background. TruFor therefore detects locally
 composited or regenerated regions, not AI-generated objects; its high AUROC comes from the
-photographed objects, which no edit touched. No method separates AI objects from real objects
-composited the same way (AUROC vs pasted 0.31–0.60 across all methods and modes), and UnivFD's object crops rank the pasted
-photographs as *more* likely fake than the AI objects (0.334 [0.269, 0.406]). The end-to-end
-composed systems (Table 4) and the trained crop classifier L3 follow in week 4. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_h3_origin.csv -->
+photographed objects, which no edit touched. None of the untrained methods (F1–F5, L1, L2) separates AI objects from real objects
+composited the same way (AUROC vs pasted 0.31–0.60 across their modes), and UnivFD's object crops rank the pasted
+photographs as *more* likely fake than the AI objects (0.334 [0.269, 0.406]). The trained crop classifier L3
+(frozen CLIP ViT-L/14 features of the object crop and a logistic regression fitted on the train split; C chosen on val, which is
+also where its thresholds are fit) is the only method that separates AI objects from real ones well: AUROC 0.976 [0.959, 0.988]
+(0.979 when the pasted real objects are also negatives in training), 93% of AI objects caught at 5% FPR, 4.1% of real objects
+accused at the 80%-TPR threshold. Against the pasted real objects its AUROC is lower, 0.782 [0.727, 0.838] when it never saw
+a paste in training, so part of what it learned is compositing; once pasted objects are negatives it is 0.881 [0.835, 0.926],
+and it still calls 38% of pasted objects AI at the 80%-TPR threshold. Its training set is small (249 AI objects) and it is fitted on
+SDXL insertions of this benchmark, so the number says nothing yet about other generators or source domains (H4); the
+regularisation chosen was the largest value of the grid (C = 10). The C2 sham-box rate of L3 is not computed yet. The end-to-end
+composed systems (Table 4) follow in week 4. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_h3_origin.csv -->
+<!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, evaluate_origin 2026-11-26T16:53:29Z, file:paper/results/task3_h3_origin.csv, task4_crop_cls_model.json -->
 
 **Table 4.** End-to-end joint origin-aware AP and calibration of composed systems. [[TBD]]
 **Finding.** [[TBD]]
