@@ -1,0 +1,12 @@
+# Task 4, robustness (H4 post-processing axis): derives the variants of the test images from the
+# frozen benchmark (data/inlayfake_v4) into data/inlayfake_v4_post. Run with THIS config:
+#
+#   python -m inlayfake postproc --config configs/task4_postproc.yaml
+#
+# then detect / forensics on the derived folder with configs/task4_robustness.yaml.
+inherit: task3_detection_natural.yaml
+postproc:
+  out_dir: data/inlayfake_v4_post
+  splits: [test]                       # thresholds and calibration are fit on clean val, never here
+  conditions: [C1, C2, C3, C4]         # C0 is not the benchmark encoding
+  variants: [jpeg95, jpeg75, jpeg50, resize0.5, blur1.0, screenshot]

@@ -22,7 +22,7 @@ STAGES = {
     "forensics": "run hand-crafted and learned forensic methods",
     "cropcls": "L3 crop classifier: CLIP features + logistic regression (CPU)",
     "compose": "CLIP features of crops at predicted boxes (composed origin systems, CPU/GPU)",
-    "postproc": "derive robustness variants of test images",
+    "postproc": "derive robustness variants (JPEG, resize, blur, screenshot) of the test images",
     "evaluate": "compute metrics with grouped bootstrap CIs",
     "report": "per-image table of the photos used and what each detector found",
     "viewer": "web page comparing COCO labels with every detector's boxes",
@@ -48,6 +48,7 @@ IMPLEMENTED = {
     "vlm",
     "cropcls",
     "compose",
+    "postproc",
 }
 
 
