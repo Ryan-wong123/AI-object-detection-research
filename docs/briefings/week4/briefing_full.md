@@ -22,15 +22,26 @@ prompts and caption evaluation (H5); figures.
 
 ## Done
 
-Nothing yet. No week-4 result exists.
+### 1. L3 crop classifier (27 Nov, run `task3_detection_natural`)
+
+New CPU stage `cropcls`: logistic regression on the CLIP crop features saved in week 3, fit on the
+train split (249 AI objects), C chosen on val; two variants (pasted objects as extra negatives or
+not). 1:38 on CPU. Tests in `tests/test_crop_classifier.py`.
 
 ## Results
 
-[[TBD: results as runs finish]]
+| Item | Value |
+|---|---|
+| L3 AUROC, AI vs real objects (test, 90 vs 2,580) | 0.976 [0.959, 0.988]; 0.979 [0.963, 0.992] with pasted objects as training negatives <!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, file:paper/results/task3_h3_origin.csv --> |
+| L3 AUROC vs C3 pasted real objects | 0.782 [0.727, 0.838]; 0.881 [0.835, 0.926] with pastes in training <!-- same --> |
+| L3 false accusation at the val 80%-TPR threshold | 4.1% / 4.2% of real objects; 58.9% / 37.8% of pasted objects <!-- same --> |
+| L3 C2 sham-box flag rate | [[TBD: needs crop features of the edit boxes]] |
+
+Caveat: 249 training positives, one generator (SDXL), best C at the edge of the grid.
 
 ## Next steps
 
-1. Step 1 (L3 crop classifier).
+1. Step 2: composed systems (joint AP, calibration, abstention).
 
 ## To discuss
 
