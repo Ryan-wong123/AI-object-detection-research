@@ -2137,3 +2137,11 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   schema.
 - **Open:** laptop GPU model and VRAM; professor sign-off on the scope.
 - **Next:** COCO download + `sample` and `plan` stages; generator wrapper for G1; 50-source pilot.
+
+## 2026-11-27: Edit review done, no deadline, break (author report)
+
+- **Author reported:** the review of the C2/C3/C4 edits is finished; the work was paused 27 Oct to
+  27 Nov (no unlogged work); there is no longer a submission deadline.
+- **Open:** how many edits were rejected [[TBD]]; if any, regenerate them and re-run detection and
+  forensics for those images only.
+- **Changed:** AGENTS.md and PRD.md deadline text; PAPER.md Status box; week-3 briefing next steps.
