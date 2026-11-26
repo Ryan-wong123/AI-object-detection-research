@@ -28,6 +28,12 @@ New CPU stage `cropcls`: logistic regression on the CLIP crop features saved in 
 train split (249 AI objects), C chosen on val; two variants (pasted objects as extra negatives or
 not). 1:38 on CPU. Tests in `tests/test_crop_classifier.py`.
 
+### 2. Composed systems (27 Nov, run `task3_detection_natural`)
+
+New stage `compose` (GPU, CLIP features of the crops at the four detectors' predicted boxes, about
+10 min in total) and `scripts/evaluate_compose.py` (CPU): L3 score on each box, Platt calibration and
+abstention threshold fitted on val, metrics on test: joint origin-aware AP, ECE, Brier, risk-coverage.
+
 ## Results
 
 | Item | Value |
@@ -39,9 +45,20 @@ not). 1:38 on CPU. Tests in `tests/test_crop_classifier.py`.
 
 Caveat: 249 training positives, one generator (SDXL), best C at the edge of the grid.
 
+| Composed systems, test (L3 on predicted boxes) | Value |
+|---|---|
+| Joint origin-aware AP, with L3 / with no origin information | 0.472-0.548 / 0.307-0.318 over the four detectors; best Grounding DINO + L3 (pasted negatives) 0.548 [0.482, 0.575]; CIs overlap across detectors <!-- run:task3_detection_natural, evaluate_compose 2026-11-26T18:08:08Z, file:paper/results/task4_composed.csv --> |
+| Calibration over detections that find an object | ECE 0.009-0.015, Brier 0.009-0.015 <!-- same --> |
+| Photographed / AI / pasted real objects called AI | 0.0-0.3% / 60-90% / 12-32% (28-48 pasted, 30-63 AI objects found per detector) <!-- same --> |
+| Abstention at <= 1% selective risk (val threshold) | coverage 97-98%; AI objects called AI fall to 23-72% <!-- same --> |
+
+Note: the abstention target was 5% in the first run and did not bind (full-coverage risk 1-2%);
+it was changed to 1% after seeing that, and the paper says so. Results are conditional on detection
+and the pasted-object counts are small.
+
 ## Next steps
 
-1. Step 2: composed systems (joint AP, calibration, abstention).
+1. Step 3: robustness (`postproc`), then Open Images (H4) and the origin-aware VLM prompts.
 
 ## To discuss
 

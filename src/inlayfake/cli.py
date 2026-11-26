@@ -21,7 +21,7 @@ STAGES = {
     "detect": "run the four detector families",
     "forensics": "run hand-crafted and learned forensic methods",
     "cropcls": "L3 crop classifier: CLIP features + logistic regression (CPU)",
-    "compose": "pair detections with origin scores; abstention",
+    "compose": "CLIP features of crops at predicted boxes (composed origin systems, CPU/GPU)",
     "postproc": "derive robustness variants of test images",
     "evaluate": "compute metrics with grouped bootstrap CIs",
     "report": "per-image table of the photos used and what each detector found",
@@ -47,6 +47,7 @@ IMPLEMENTED = {
     "editaudit",
     "vlm",
     "cropcls",
+    "compose",
 }
 
 

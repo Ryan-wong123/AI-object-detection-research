@@ -31,6 +31,7 @@ def run(cfg: dict) -> dict:
         (fdir / f"{name}.jsonl").write_text(
             "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
         )
+        np.savez(fdir / f"{name}_weights.npz", w=model["w"], b=model["b"])  # for `compose`
         info = {k: v for k, v in model.items() if k != "w"}
         info["feature_dim"] = int(np.size(model["w"]))
         (fdir / f"{name}_model.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
