@@ -2206,3 +2206,30 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
 - **Caveats:** conditional on detection (30-63 of 90 AI objects found per detector); pasted-object
   counts are small; boxes, not masks; one generator.
 - **Next:** robustness (`postproc`), then Open Images (H4), origin-aware VLM prompts.
+
+## 2026-11-27: Robustness to post-processing (H4, first axis; runs `task4_robustness`, clean side `task3_detection_natural`)
+
+- **What:** new stage `postproc` (CPU) builds `data/inlayfake_v4_post`: the 109 test photographs'
+  C1-C4 images (2,274 derived images) re-encoded as JPEG 95/75/50, x0.5 resize, blur sigma 1 and a
+  screenshot (x0.8 PNG); labels final, boxes and masks scaled. Then `detect` (four detectors),
+  `forensics` (hand-crafted, TruFor, UnivFD), `compose` (CLIP features at the detectors' boxes) on it
+  (`configs/task4_robustness.yaml`), and `scripts/evaluate_robustness.py` (CPU, run
+  `evaluate_robustness_2026-11-26T224050Z`; 56 composed combinations took about 2 h). Everything fitted
+  (directions, thresholds, L3 weights, Platt, abstention tau) comes from clean val, unchanged.
+  Tests in `tests/test_postproc.py`. Tables: `paper/results/task4_robust_{detectors,origin,composed}.csv`.
+- **Sanity:** JPEG 95 reproduces the clean numbers to within 0.01 everywhere.
+- **Results (test):** L3 AUROC 0.976 -> 0.975 / 0.949 / 0.908 / 0.891 / 0.909 / 0.961 (JPEG 95/75/50,
+  x0.5, blur, screenshot); TruFor region-mean 0.907 -> 0.607-0.907 (0.608 at x0.5, 0.641 blur);
+  UnivFD 0.59-0.68; hand-crafted stay near chance. L3 TPR at the val 5%-FPR threshold 0.933 -> 0.511
+  at JPEG 50. Composed systems: joint AP 0.47-0.55 -> 0.37-0.44 at JPEG 50/x0.5; AI objects called
+  AI 60-90% -> 2-27% at JPEG 50 and 8-24% at blur; pasted objects called AI falls under JPEG (25% -> 3%
+  Faster R-CNN) and rises under resize/screenshot (up to 47% YOLO). ECE stays at 0.007-0.048.
+  Detector AP on AI-inserted objects falls more than on original objects at x0.5 and blur (point
+  estimates).
+- **Interpretation:** rankings mostly survive (AUROC down 0.02-0.09 for L3), but the clean-val
+  thresholds do not: scores shift down and the systems go silent under JPEG, and false accusations
+  rise under resize. ECE hides this because photographed detections dominate it.
+- **Negative / limits:** TruFor loses most; no augmentation training tried; perturbations are applied
+  to already-JPEG benchmark images; C2 sham boxes not in the derived set; Open Images (source domain
+  half of H4) not done.
+- **Next:** Open Images adapter + SDXL generation (GPU), then origin-aware VLM prompts.

@@ -8,7 +8,7 @@ prompts (H5). Week 3 is merged into `main`.
 
 ## Done this week
 
-L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`). Composed systems (detector + origin score on the predicted box): `compose` stage, calibration, joint AP and abstention, run on all four detectors.
+L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`). Composed systems (detector + origin score on the predicted box): `compose` stage, calibration, joint AP and abstention, run on all four detectors. Robustness: derived test set (JPEG 95/75/50, x0.5, blur, screenshot), all stages re-run.
 
 ## Results
 
@@ -22,6 +22,11 @@ Composed systems (test, run task3_detection_natural): joint origin-aware AP 0.47
 objects found called AI 60-90%, pasted real objects called AI 12-32%. Abstention at <= 1% risk keeps
 97-98% and mainly withholds AI claims (the 1% target replaced a non-binding 5% after the first run).
 
+Robustness (test, run task4_robustness; thresholds fitted on clean val): L3 AUROC 0.976 -> 0.89-0.96
+(0.908 JPEG 50, 0.891 x0.5); TruFor 0.907 -> 0.61-0.81; L3 TPR at 5% FPR 0.933 -> 0.511 at JPEG 50.
+Composed systems call only 2-27% of found AI objects AI at JPEG 50 (60-90% clean): the ranking
+mostly survives, the decision threshold does not. No augmentation training tried.
+
 ## Next
 
-Robustness (`postproc`), then Open Images (H4) and the origin-aware VLM prompts.
+Open Images adapter and SDXL generation (H4 source domain), then the origin-aware VLM prompts.

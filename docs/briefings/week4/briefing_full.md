@@ -34,6 +34,12 @@ New stage `compose` (GPU, CLIP features of the crops at the four detectors' pred
 10 min in total) and `scripts/evaluate_compose.py` (CPU): L3 score on each box, Platt calibration and
 abstention threshold fitted on val, metrics on test: joint origin-aware AP, ECE, Brier, risk-coverage.
 
+### 3. Robustness to post-processing (27 Nov, runs `task4_robustness`, `task3_detection_natural`)
+
+New stage `postproc` builds a derived test-only benchmark (2,274 images; JPEG 95/75/50, x0.5 resize,
+blur, screenshot); detectors, forensics and composed systems are re-run on it, with every threshold,
+weight and calibration fitted on clean val (`scripts/evaluate_robustness.py`, about 2 h on CPU).
+
 ## Results
 
 | Item | Value |
@@ -52,13 +58,26 @@ Caveat: 249 training positives, one generator (SDXL), best C at the edge of the 
 | Photographed / AI / pasted real objects called AI | 0.0-0.3% / 60-90% / 12-32% (28-48 pasted, 30-63 AI objects found per detector) <!-- same --> |
 | Abstention at <= 1% selective risk (val threshold) | coverage 97-98%; AI objects called AI fall to 23-72% <!-- same --> |
 
+| Robustness (test, thresholds fitted on clean val) | Value |
+|---|---|
+| L3 AUROC clean / JPEG 95 / 75 / 50 / x0.5 / blur / screenshot | 0.976 / 0.975 / 0.949 / 0.908 / 0.891 / 0.909 / 0.961 <!-- run:task4_robustness, evaluate_robustness 2026-11-26T22:40:50Z, file:paper/results/task4_robust_origin.csv --> |
+| TruFor region-mean AUROC, same order | 0.907 / 0.907 / 0.807 / 0.763 / 0.608 / 0.641 / 0.808 <!-- same --> |
+| L3 TPR at val 5% FPR, same order | 0.933 / 0.922 / 0.767 / 0.511 / 0.800 / 0.667 / 0.967 <!-- same --> |
+| AI objects called AI (composed), clean vs JPEG 50 | 60-90% vs 2-27% over four detectors and two L3 variants <!-- file:paper/results/task4_robust_composed.csv --> |
+| Joint AP (composed), clean vs JPEG 50 / x0.5 | 0.47-0.55 vs 0.40-0.44 / 0.37-0.42 <!-- same --> |
+| ECE across variants | 0.007-0.048 (dominated by photographed detections; hides the recall drop) <!-- same --> |
+
+Robustness finding: rankings mostly survive, thresholds do not (scores shift, systems go silent under
+JPEG; more false accusations under resize). TruFor loses most. No augmentation training tried; C2
+sham boxes not in the derived set; Open Images not done.
+
 Note: the abstention target was 5% in the first run and did not bind (full-coverage risk 1-2%);
 it was changed to 1% after seeing that, and the paper says so. Results are conditional on detection
 and the pasted-object counts are small.
 
 ## Next steps
 
-1. Step 3: robustness (`postproc`), then Open Images (H4) and the origin-aware VLM prompts.
+1. Step 4: Open Images adapter and SDXL generation (H4 source domain), then the origin-aware VLM prompts.
 
 ## To discuss
 
