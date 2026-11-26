@@ -31,6 +31,20 @@ def kept_detections(dets: list[dict], min_score: float, max_n: int) -> list[dict
     return sorted(keep, key=lambda d: -d["score"])[:max_n]
 
 
+def load_scores(rd, name, recs, ccfg, dets, weights):
+    """Detections with the L3 logit (``z``) added, per image id."""
+    out = {}
+    for rec in recs:
+        keep = kept_detections(dets.get(rec.image_id, []), ccfg["min_score"], ccfg["max_per_image"])
+        f = np.load(rd / "compose" / name / f"{rec.image_id}.npz")["features"].astype(np.float32)
+        assert len(f) == len(keep), (name, rec.image_id)
+        f /= np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-8)
+        out[rec.image_id] = [
+            d | {"z": float(z)} for d, z in zip(keep, f @ weights["w"] + weights["b"], strict=True)
+        ]
+    return out
+
+
 def run(cfg: dict) -> dict:
     ccfg = cfg["compose"]
     recs = [

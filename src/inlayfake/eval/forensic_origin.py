@@ -155,10 +155,13 @@ def method_rows(
     fpr: float = 0.05,
     tpr: float = 0.80,
     boxes: list[dict] | None = None,
+    fit_objs: list[dict] | None = None,
 ) -> list[dict]:
+    """``fit_objs``: where the val split (direction, thresholds) comes from when it is not ``objs``
+    (robustness: fit on clean val, applied unchanged to the perturbed test images)."""
     rows = []
     for mode in modes_for(method):
-        val = _split(objs, "val", mode, 1.0)
+        val = _split(fit_objs if fit_objs is not None else objs, "val", mode, 1.0)
         vpos = [s for o, s in val if o["label"] == 1]
         vneg = [s for o, s in val if o["label"] == 0]
         if not vpos or not vneg:
