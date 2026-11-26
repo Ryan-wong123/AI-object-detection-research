@@ -16,9 +16,12 @@ def build_coco(
     dets: dict[str, list[dict]],
     categories: list[str],
     origins: set[str] | None = None,
+    drop_origins: set[str] | None = None,
 ) -> tuple[dict, list[dict]]:
     """GT and result dicts in COCO format. Instances whose origin is not in ``origins`` become
-    ignore (crowd) regions, so detecting them is neither rewarded nor penalised."""
+    ignore (crowd) regions, so detecting them is neither rewarded nor penalised. Instances whose
+    origin is in ``drop_origins`` are left out of the ground truth (joint origin-aware AP: an object
+    of the other origin is a false positive for this origin)."""
     cat_id = {c: i + 1 for i, c in enumerate(categories)}
     images, anns, results = [], [], []
     aid = 1
@@ -28,6 +31,8 @@ def build_coco(
         for inst in r.instances:
             if inst.category not in cat_id:
                 continue
+            if drop_origins and inst.origin.value in drop_origins:
+                continue  # not in the ground truth at all: a detection on it is a false positive
             ignore = inst.iscrowd or (origins is not None and inst.origin.value not in origins)
             x, y, w, h = inst.bbox
             anns.append(

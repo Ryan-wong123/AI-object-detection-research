@@ -8,7 +8,7 @@ prompts (H5). Week 3 is merged into `main`.
 
 ## Done this week
 
-L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`).
+L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`). Composed systems (detector + origin score on the predicted box): `compose` stage, calibration, joint AP and abstention, run on all four detectors.
 
 ## Results
 
@@ -17,6 +17,11 @@ Per object, test split (90 AI vs 2,580 real objects), run task3_detection_natura
 same boxes (0.881 [0.835, 0.926] when pastes are training negatives). 249 training positives, one
 generator. C2 sham-box rate [[TBD]].
 
+Composed systems (test, run task3_detection_natural): joint origin-aware AP 0.47-0.55 with L3 vs
+0.31 without origin information; ECE 0.009-0.015; photographed objects called AI 0.0-0.3%, AI
+objects found called AI 60-90%, pasted real objects called AI 12-32%. Abstention at <= 1% risk keeps
+97-98% and mainly withholds AI claims (the 1% target replaced a non-binding 5% after the first run).
+
 ## Next
 
-Composed systems: joint AP, calibration, abstention.
+Robustness (`postproc`), then Open Images (H4) and the origin-aware VLM prompts.
