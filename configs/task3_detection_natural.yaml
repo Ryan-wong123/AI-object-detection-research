@@ -24,3 +24,9 @@ viewer:
 cropcls:                               # L3 crop classifier (week 4); CLIP features from the univfd pass
   variants: [crop_cls, crop_cls_paste] # paste = C3 pasted real objects also count as negatives
   c_grid: [0.01, 0.1, 1.0, 10.0]       # chosen on val AUROC
+compose:                               # composed systems (week 4): crops at the detectors' boxes
+  splits: [val, test]                  # val: calibration + abstention threshold; test: the numbers
+  conditions: [C1, C2, C3, C4]
+  min_score: 0.1
+  max_per_image: 50
+  risk_target: 0.01                    # abstention: largest coverage with selective risk <= 1% (val); 5% was non-binding (full-coverage risk 1-2%)

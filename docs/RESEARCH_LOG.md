@@ -2178,3 +2178,31 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
 - **Tests:** `tests/test_crop_classifier.py`; full suite 157 passed when run alone (two failures in
   `test_replan.py` appeared only while two pytest runs shared a temp folder and pass on their own).
 - **Next:** composed systems (joint AP, calibration, abstention); crop features for the C2 boxes.
+
+## 2026-11-27: Composed systems: joint AP, calibration, abstention (run `task3_detection_natural`)
+
+- **What:** new stage `compose` (GPU): CLIP ViT-L/14 features of the crop (box x 1.3, squared, 224) at
+  every detection with score >= 0.1 (max 50 per image) of the four detectors, on val + test images of
+  C1-C4 (747 images x 4 detectors; `run_compose_2026-11-26T172008Z`, about 3 min per detector; the
+  first background process died after Faster R-CNN and the stage was resumed). Then
+  `scripts/evaluate_compose.py` (CPU; `run_evaluate_compose_2026-11-26T180808Z`): the L3 weights
+  (now saved as `forensics/<variant>_weights.npz`) score every box; Platt calibration fitted on
+  val detections that find a photographed or AI object; abstention threshold on val; test metrics.
+  New modules `eval/calibration.py`, `eval/joint_ap.py`, `eval/composed.py`; `build_coco` got
+  `drop_origins`; tests in `tests/test_composed.py` (hand-computed ECE, Brier, risk-coverage,
+  matching, joint AP).
+- **Definitions:** joint AP = mean over {photographed, AI} of the AP in which a detection ranks by
+  score x p(origin) and is a TP only if it finds an object of that origin; real pasted = photographed;
+  mixed/modified = ignore. Calibration and selective metrics use detections (score >= 0.5) that find
+  a photographed or AI object, one to one.
+- **Results (test; `paper/results/task4_composed.csv`):** joint AP 0.472-0.548 with L3 vs 0.307-0.318
+  with no origin information; best Grounding DINO + L3 (pasted negatives) 0.548 [0.482, 0.575]; CIs
+  overlap across detectors. ECE 0.009-0.015. Photographed objects called AI 0.0-0.3%, AI objects
+  found called AI 60-90%, pasted real objects called AI 12-32% (28-48 per detector).
+- **Decision to flag:** the abstention target was first 5% selective risk, which did not bind
+  (coverage 100%, full-coverage risk is 1-2% on val). Changed to 1% after seeing this (stated in the
+  paper); with it coverage is 97-98% and the AI objects called AI drop to 23-72% (abstention mainly
+  withholds AI claims).
+- **Caveats:** conditional on detection (30-63 of 90 AI objects found per detector); pasted-object
+  counts are small; boxes, not masks; one generator.
+- **Next:** robustness (`postproc`), then Open Images (H4), origin-aware VLM prompts.
