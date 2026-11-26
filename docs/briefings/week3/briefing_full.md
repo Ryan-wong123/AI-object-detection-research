@@ -123,7 +123,7 @@ tables: `docs/results/week3_detection/` (tab "Week 3" of the project site, `docs
 ## Next steps
 
 1. Week 4: composed systems, crop classifier L3 (CLIP features saved), origin-aware VLM prompts, robustness and Open Images (H4).
-2. The author's audit of C4 edits can continue in parallel. A rejected edit means regenerating it,
+2. The author has finished the review of the C2/C3/C4 edits (reported 27 Nov; number of rejections [[TBD]]). A rejected edit means regenerating it,
    then re-running detection and forensics for the changed images only.
 
 ## To discuss

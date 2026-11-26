@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Owner | Ryan Wong |
-| Target | CVPR 2027 main track: paper submission **16 Nov 2026 23:59 AoE** (per the official call for papers as found by search; paper registration is typically about 1 week earlier; **confirm both on cvpr.thecvf.com**) |
+| Target | CVPR 2027 main track: no fixed submission deadline any more (author, 2026-11-27; the 16 Nov 2026 AoE date no longer applies) |
 | Status | Week 1 complete (run `task1_real_baseline`). Week 2 in progress: SDXL pilots done; full SDXL insertion run `task2_insertion` on the 544 week-1 photos running since 17 Oct; scope reduced to SDXL only (17 Oct) |
 
 ## 1. Problem
