@@ -515,6 +515,7 @@ def run(cfg: dict) -> dict:
     if "detector_ap_subsets" in t3:
         fcfg = cfg["forensics"]
         methods = list(fcfg["handcrafted"]) + list(fcfg.get("run_learned") or [])
+        methods += list(cfg.get("cropcls", {}).get("variants", []))
         h3 = h3_tables(rd / "forensics", methods, cfg["eval"]["bootstrap_resamples"], rng)
         if h3:
             t3["h3_origin"] = h3

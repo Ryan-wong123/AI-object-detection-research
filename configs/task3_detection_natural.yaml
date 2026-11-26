@@ -21,3 +21,6 @@ forensics:
   edit_box_rows: true                  # edited-background flag rate (C2 boxes), 2026-10-26
 viewer:
   share_max_side: 480                  # same as the week-2 benchmark page (same photos; repo size)
+cropcls:                               # L3 crop classifier (week 4); CLIP features from the univfd pass
+  variants: [crop_cls, crop_cls_paste] # paste = C3 pasted real objects also count as negatives
+  c_grid: [0.01, 0.1, 1.0, 10.0]       # chosen on val AUROC

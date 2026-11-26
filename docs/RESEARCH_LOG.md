@@ -2152,3 +2152,29 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   `week-4-robustness-openimages` created; `docs/briefings/week4/` created with the plan.
 - **Not done:** `main` is not pushed to origin (the push was blocked; the author decides).
 - **Next:** L3 crop classifier (CPU), then `compose` and calibration, `postproc`, Open Images.
+
+## 2026-11-27: L3 crop classifier (run `task3_detection_natural`, stage `cropcls`)
+
+- **What:** new CPU stage `cropcls` (`forensics/crop_classifier.py`): L2-normalised CLIP ViT-L/14
+  crop features saved by the UnivFD pass + logistic regression (balanced classes), fit on the
+  **train** split only, C from {0.01, 0.1, 1, 10} chosen on val AUROC. Two variants: `crop_cls`
+  (positives: C4 AI objects; negatives: photographed objects of C1–C4) and `crop_cls_paste` (also
+  the C3 pasted real objects as negatives). C0 and mixed/modified objects are left out. Runs in
+  1:38 on CPU (`run_cropcls_2026-11-26T165243Z`; clock is UTC); H3 tables by
+  `scripts/evaluate_origin.py` (`run_evaluate_origin_2026-11-26T165329Z`); the earlier methods'
+  rows are unchanged.
+- **Training set:** 7,797 train objects, 249 AI (`crop_cls`); 8,046 (`crop_cls_paste`). Both chose
+  C = 10, the edge of the grid. Val AUROC 0.981 / 0.969.
+- **Test (90 AI objects vs 2,580 real; `paper/results/task3_h3_origin.csv`):** AUROC 0.976
+  [0.959, 0.988] (`crop_cls`), 0.979 [0.963, 0.992] (`crop_cls_paste`); TPR at val 5% FPR 93.3%;
+  false accusation at the 80%-TPR threshold 4.1% / 4.2%. **Against C3 pastes:** 0.782
+  [0.727, 0.838] without pastes in training, 0.881 [0.835, 0.926] with; 58.9% / 37.8% of pasted
+  objects still called AI.
+- **Interpretation:** L3 is the first method here that is strong per object, and unlike TruFor it
+  is not at chance against pastes. Without pastes in training part of the signal is compositing
+  (0.78 vs 0.98). Not yet known: whether it holds on other source domains and post-processing (H4),
+  and how often it flags C2 sham boxes (the edit-box crop features were not saved).
+- **Caveats:** 249 positives; one generator; C at the grid edge (a larger grid was not tried).
+- **Tests:** `tests/test_crop_classifier.py`; full suite 157 passed when run alone (two failures in
+  `test_replan.py` appeared only while two pytest runs shared a temp folder and pass on their own).
+- **Next:** composed systems (joint AP, calibration, abstention); crop features for the C2 boxes.

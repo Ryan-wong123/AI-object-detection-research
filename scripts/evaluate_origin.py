@@ -29,6 +29,7 @@ def main() -> int:
     rd = run_dir(cfg)
     fcfg = cfg["forensics"]
     methods = list(fcfg["handcrafted"]) + list(fcfg.get("run_learned") or [])
+    methods += list(cfg.get("cropcls", {}).get("variants", []))  # L3, after the others
     tables = {
         "h3_origin": h3_tables(rd / "forensics", methods, cfg["eval"]["bootstrap_resamples"], rng)
     }
