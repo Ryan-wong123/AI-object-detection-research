@@ -2145,3 +2145,10 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
 - **Open:** how many edits were rejected [[TBD]]; if any, regenerate them and re-run detection and
   forensics for those images only.
 - **Changed:** AGENTS.md and PRD.md deadline text; PAPER.md Status box; week-3 briefing next steps.
+
+## 2026-11-27: Week 3 merged into main; week 4 started
+
+- **Done:** week-3 work committed and merged (no fast-forward) into local `main`; branch
+  `week-4-robustness-openimages` created; `docs/briefings/week4/` created with the plan.
+- **Not done:** `main` is not pushed to origin (the push was blocked; the author decides).
+- **Next:** L3 crop classifier (CPU), then `compose` and calibration, `postproc`, Open Images.
