@@ -2288,14 +2288,14 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   Origin tables were unaffected.
 - **Setup:** nothing fitted on Open Images; COCO test restricted to the six classes present, so the
   COCO side has only 10 AI objects (wide intervals).
-- **Result:** L3 AUROC 0.892 [0.852, 0.924] (photographed negatives) / 0.902 (with pastes) vs 0.967 /
+- **Result:** L3 AUROC 0.892 [0.853, 0.924] (photographed negatives) / 0.902 (with pastes) vs 0.967 /
   0.972 on COCO; TruFor 0.880 vs 0.947; UnivFD 0.751 vs 0.738. COCO and Open Images intervals overlap,
   so the AUROC drop is not shown to be significant. L3 false accusation at the val 80%-TPR threshold
-  16.4% [11.5, 22.7] vs 5.0%; TruFor 18.9% vs 7.9%; TPR at val 5% FPR held (0.87 vs 0.90). Composed
-  systems: photographed called AI 0.0-1.2%, AI found called AI 54-66% (n 33-59; COCO has 3-7, not
-  comparable), coverage 86-93%. Detector AP higher on Open Images (e.g. RT-DETR originals 0.853 vs
+  16.5% [11.5, 22.7] vs 5.0%; TruFor 19.0% vs 8.0%; TPR at val 5% FPR held (0.87 vs 0.90). Composed
+  systems: photographed called AI 0.0-1.2%, AI found called AI 54-67% (n 33-59; COCO has 3-7, not
+  comparable), coverage 87-93%. Detector AP higher on Open Images (e.g. RT-DETR originals 0.853 vs
   0.465), reflecting the six-class label set; original-vs-AI gap mixed in sign.
-- **Surprise / untested:** the JPEG-bag hand-crafted score rises 0.587 -> 0.816 on Open Images but with
+- **Surprise / untested:** the JPEG-bag hand-crafted score rises 0.587 -> 0.817 on Open Images but with
   77% false accusation. Possible source-format shortcut (different JPEG history before the q=95
   re-encode); not tested.
 - **Conclusion for H4:** methods and ranking transfer, val-fitted thresholds do not (same as the
@@ -2332,3 +2332,36 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   a prompt that says what the probability means, fine-tuning.
 - **Records:** PAPER Table 6 row + finding + Status box, `paper/results/task3_vlm_*.csv`, briefing.
 - **Next:** Figure 3; L3 sham-box rate; week-4 results page; paper pass.
+
+## 2026-12-01: Figure 3 and the week-4 results page
+
+- **Figure 3:** `scripts/figure_perturbation.py` draws AUROC (with intervals) and the fixed-threshold
+  detection rate per perturbation from `paper/results/task4_robust_origin.csv` ->
+  `paper/figures/fig3_perturbation.{png,pdf}`; placed in PAPER §7.5.
+- **Results pages:** `scripts/build_week4_page.py` -> `docs/results/week4_summary/index.html`, all
+  numbers read from `paper/results/*.csv`; `viewer --share` on the Open Images run ->
+  `docs/results/week4_open_images/` (20 MB, 97 photographs with every detector's boxes). Both added as
+  tabs in `docs/index.html` (`WEEKS`).
+- **Correction:** a cross-check of the page against the CSVs showed that several Open Images numbers
+  I had entered in the paper were truncated instead of rounded (e.g. L3 false accusation 16.4% -> 16.5%,
+  TruFor 18.9% -> 19.0%, one interval end 0.852 -> 0.853, composed range 54-66% -> 54-67%, coverage
+  86-93% -> 87-93%). All corrected in paper, log and briefing against the CSVs. `PAPER.md` also had
+  17 lines ending in a stray `\r\r\n` (git treated the file as binary): normalised to CRLF.
+- **Side effect of the sham-box run:** re-running `evaluate_origin.py` with the new edit-box rows shifted the
+  random stream, so the bootstrap intervals of `crop_cls_paste` changed by at most 0.004 (AUROC 0.979
+  [0.963, 0.992] -> [0.959, 0.992]; vs pasted [0.835, 0.926] -> [0.838, 0.923]); point estimates are identical.
+  Paper, briefing and slides updated to the CSV.
+- **Next:** the number of edits you rejected in your review (`[[TBD]]`); push the branches.
+
+## 2026-12-01: L3 sham-box (C2) rate
+
+- **Code:** `cropcls.edit_box_rows` (config `task3_detection_natural.yaml`): CLIP feature of the planned
+  edit box of every edited image (1,279 boxes, GPU, a few minutes), L3 logit with the fitted weights,
+  written as `crop_cls*__editbox.jsonl`; `evaluate_origin.py` picks them up. 1 unit test.
+- **Result (run task3_detection_natural, 80%-TPR threshold fitted on val):** L3 flags 66.7% [56.7, 76.7] of
+  the 90 C2 sham boxes (64.4% [54.4, 74.4] with pasted negatives) vs 88.9% / 87.8% of the C4 boxes.
+  TruFor region-mean flags 44.4%, UnivFD crop 94.4%.
+- **Interpretation:** L3 is not specific to AI objects: it responds to regenerated background as well.
+  Its AUROC against real objects (0.976) therefore partly measures editing, like the pixel methods.
+  All earlier L3 numbers are unchanged (refit is deterministic).
+- **Records:** PAPER Table 3 rows, §7.4 text, Status box, `paper/results/task3_h3_origin.csv`, briefing.

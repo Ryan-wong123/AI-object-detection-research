@@ -14,7 +14,7 @@ L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/tes
 
 Per object, test split (90 AI vs 2,580 real objects), run task3_detection_natural: L3 AUROC 0.976
 [0.959, 0.988] against real objects, but 0.782 [0.727, 0.838] against real objects pasted into the
-same boxes (0.881 [0.835, 0.926] when pastes are training negatives). 249 training positives, one
+same boxes (0.881 [0.838, 0.923] when pastes are training negatives). 249 training positives, one
 generator. C2 sham-box rate [[TBD]].
 
 Composed systems (test, run task3_detection_natural): joint origin-aware AP 0.47-0.55 with L3 vs
@@ -28,9 +28,9 @@ Composed systems call only 2-27% of found AI objects AI at JPEG 50 (60-90% clean
 mostly survives, the decision threshold does not. No augmentation training tried.
 
 Open Images (97 photographs, 77 verified AI objects, six classes; run task4_openimages, nothing fitted
-there): L3 AUROC 0.892 [0.852, 0.924] vs 0.967 on COCO (intervals overlap; COCO has only 10 AI objects in
+there): L3 AUROC 0.892 [0.853, 0.924] vs 0.967 on COCO (intervals overlap; COCO has only 10 AI objects in
 these classes), TruFor 0.880 vs 0.947, UnivFD 0.751 vs 0.738. The COCO-val threshold falsely accuses
-16.4% of real objects vs 5.0% on COCO. Methods transfer, thresholds do not. One hand-crafted score rises
+16.5% of real objects vs 5.0% on COCO. Methods transfer, thresholds do not. One hand-crafted score rises
 unexplained (source-format shortcut untested).
 
 Origin-aware VLM prompts (H5, negative; run task3_detection_natural): the evidence alone (L3 p >= 0.5) calls
@@ -38,6 +38,9 @@ Origin-aware VLM prompts (H5, negative; run task3_detection_natural): the eviden
 probabilities calls only 3.3% [0.0, 7.8] AI (1.1% without evidence) and 60.0% photographed: the small VLM ignores
 the evidence. One model, one prompt.
 
+L3 sham-box rate: 66.7% [56.7, 76.7] of repainted-background boxes flagged at the same threshold
+(88.9% of the AI objects' boxes): L3 partly detects editing, not only AI objects (run task3_detection_natural).
+
 ## Next
 
-Figure 3; L3 sham-box rate; week-4 results page.
+Review count of rejected edits; push branches; paper pass.
