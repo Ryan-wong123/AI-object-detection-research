@@ -45,7 +45,7 @@ weight and calibration fitted on clean val (`scripts/evaluate_robustness.py`, ab
 New stage `openimages` converts about 100 Open Images validation photos to COCO format so the
 existing stages run unchanged (masks to instances, unmasked boxes and unverified classes to ignore
 regions, Person labelled but never inserted). Tested on synthetic files (`tests/test_openimages.py`).
-The download (about 150 MB) and the SDXL run have not started; no Open Images numbers yet.
+Downloaded (131 MB) and converted: 100 photographs, 152 labelled instances, 21 ignore boxes. The validation masks cover only six of the ten classes (bottle, cup, vase, dog, backpack, clock; none for chair, bench, umbrella, potted plant), so the held-out set has six insertable classes. The SDXL run (`plan`, `insert`, `detect`, `forensics`, `compose`) was started on 30 Nov; no Open Images numbers yet.
 
 ## Results
 
