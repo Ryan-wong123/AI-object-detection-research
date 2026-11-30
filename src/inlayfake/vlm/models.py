@@ -4,8 +4,10 @@ Every back end answers two prompt settings on the final image only (golden rule 
   plain     the model finds the objects itself and states each one's origin
   grounded  it is given the boxes of a frozen detector (``vlm.grounding``) and states the origin
             of each box
-The third setting of the study (origin-aware: boxes plus forensic evidence) needs the week-4
-origin scores and is not implemented yet.
+  origin_aware  the grounded setting plus, for each box, the calibrated probability of the L3
+            origin score (``vlm/evidence.py``); Qwen2.5-VL only (Florence-2 cannot follow it)
+``EvidenceOnly`` is the CPU reference for that setting: it answers from the evidence alone
+(``p_ai >= 0.5`` -> ai), so the VLM's value over the raw evidence can be measured.
 
 Qwen2.5-VL follows instructions and answers in JSON (``bbox_2d`` in absolute pixels of its
 resized input). Florence-2 does not follow free-form instructions: its plain setting is
@@ -112,6 +114,19 @@ class QwenVL25:
                 claims.append(c | {"bbox": b["bbox"], "label": c["label"] or b["category"]})
         return {"raw": raw, "caption": caption_text(raw), "claims": claims}
 
+    def origin_aware(self, img: np.ndarray, boxes: list[dict]) -> dict:
+        H, W = img.shape[:2]
+        wi, hi = self._input_size(img)
+        lines = boxes_prompt_lines(boxes, wi / W, hi / H)
+        raw = self._generate(img, self.prompts["origin_aware"].format(boxes=lines))
+        by_id = {b["id"]: b for b in boxes}
+        claims = []
+        for c in parse_json_claims(raw, W / wi, H / hi, W, H):
+            b = by_id.get(c["box_id"])
+            if b is not None:
+                claims.append(c | {"bbox": b["bbox"], "label": c["label"] or b["category"]})
+        return {"raw": raw, "caption": caption_text(raw), "claims": claims}
+
 
 class Florence2:
     name = "florence2"
@@ -187,6 +202,28 @@ class Florence2:
         return {"raw": "\n".join(raws), "caption": "", "claims": claims}
 
 
+class EvidenceOnly:
+    """No model: each box is called ``ai`` if its forensic probability is >= ``threshold``, else
+    ``photographed``. The reference the origin-aware VLM has to beat."""
+
+    name = "evidence_only"
+
+    def __init__(self, threshold: float = 0.5) -> None:
+        self.threshold = threshold
+
+    def origin_aware(self, img: np.ndarray, boxes: list[dict]) -> dict:
+        claims = [
+            {
+                "label": b["category"],
+                "bbox": b["bbox"],
+                "box_id": b["id"],
+                "origin": "ai" if b["p_ai"] >= self.threshold else "photographed",
+            }
+            for b in boxes
+        ]
+        return {"raw": "", "caption": "", "claims": claims}
+
+
 class FakeVLM:
     """CPU stand-in: claims every given (or ground-truth-like) box; calls boxes whose left edge
     is in the right half of the image ``ai``, the others ``photographed``."""
@@ -225,6 +262,8 @@ class FakeVLM:
         ]
         return {"raw": "", "caption": "fake", "claims": claims}
 
+    origin_aware = grounded
+
 
 def build_vlm_model(name: str, cfg: dict):
     mcfg = cfg["vlm"]["models"][name]
@@ -232,6 +271,8 @@ def build_vlm_model(name: str, cfg: dict):
     impl = mcfg["impl"]
     if impl == "fake":
         return FakeVLM()
+    if impl == "evidence":
+        return EvidenceOnly(mcfg.get("threshold", 0.5))
     if impl == "qwen25vl":
         return QwenVL25(
             mcfg["model_id"],

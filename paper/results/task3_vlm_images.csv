@@ -1,4 +1,7 @@
 model,setting,condition,n,n_sources,any_ai,any_ai_lo,any_ai_hi
+evidence_only,origin_aware,C1,90,90,0.0,0.0,0.0
+evidence_only,origin_aware,C3,90,90,0.0889,0.0333,0.1444
+evidence_only,origin_aware,C4,90,90,0.5444,0.4444,0.6556
 florence2,grounded,C1,90,90,0.0,0.0,0.0
 florence2,grounded,C3,90,90,0.0,0.0,0.0
 florence2,grounded,C4,90,90,0.0,0.0,0.0
