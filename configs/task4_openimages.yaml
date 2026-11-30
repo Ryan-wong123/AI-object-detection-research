@@ -37,3 +37,10 @@ site:
   week: 4
   title: Open Images held-out domain
   folder: week4_open_images
+compose:                               # composed systems on the held-out photos (test only)
+  splits: [test]
+  conditions: [C1, C2, C3, C4]
+  min_score: 0.1
+  max_per_image: 50
+  risk_target: 0.01
+clean_config: configs/task3_detection_natural.yaml   # COCO run: fits, L3 weights, thresholds

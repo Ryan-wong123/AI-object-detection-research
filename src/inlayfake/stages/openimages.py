@@ -37,7 +37,7 @@ def _paths(cfg: dict) -> tuple[Path, str, dict]:
 
 
 def _tables(root: Path, split: str, class_map: dict):
-    desc = oi.read_csv(root / "class-descriptions-boxable.csv")
+    desc = oi.read_class_descriptions(root / "class-descriptions-boxable.csv")
     mids = oi.class_mids(desc, class_map)
     seg = oi.group_by_image(
         oi.read_csv(root / f"{split}-annotations-object-segmentation.csv"), mids

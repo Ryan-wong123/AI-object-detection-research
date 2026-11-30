@@ -62,10 +62,8 @@ def oi_root(tmp_path):
     root = tmp_path / "openimages"
     (root / "downloads").mkdir(parents=True)
     (root / "masks").mkdir()
-    write_csv(
-        root / "class-descriptions-boxable.csv",
-        [{"LabelName": v, "DisplayName": k} for k, v in MID.items()],
-    )
+    with (root / "class-descriptions-boxable.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([(v, k) for k, v in MID.items()])  # the real file has no header
     segs, boxes, labels = [], [], []
     rng = np.random.default_rng(1)
     for iid in ["aaa", "bbb", "ccc", "ddd"]:
