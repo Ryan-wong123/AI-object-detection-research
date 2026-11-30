@@ -8,7 +8,7 @@ prompts (H5). Week 3 is merged into `main`.
 
 ## Done this week
 
-L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`). Composed systems (detector + origin score on the predicted box): `compose` stage, calibration, joint AP and abstention, run on all four detectors. Robustness: derived test set (JPEG 95/75/50, x0.5, blur, screenshot), all stages re-run.
+L3 crop classifier written and run on CPU (CLIP features from week 3; `tests/test_crop_classifier.py`). Composed systems (detector + origin score on the predicted box): `compose` stage, calibration, joint AP and abstention, run on all four detectors. Robustness: derived test set (JPEG 95/75/50, x0.5, blur, screenshot), all stages re-run. Open Images adapter written and tested on synthetic files (data not downloaded yet).
 
 ## Results
 
@@ -29,4 +29,4 @@ mostly survives, the decision threshold does not. No augmentation training tried
 
 ## Next
 
-Open Images adapter and SDXL generation (H4 source domain), then the origin-aware VLM prompts.
+Download Open Images, run the stages (SDXL) and compare with COCO (H4 source domain); then the origin-aware VLM prompts.

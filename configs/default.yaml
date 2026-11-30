@@ -212,6 +212,9 @@ ood:                                   # held-out source domain (week 4), test o
   split: validation
   root: data/openimages
   n_sources: 100
+  candidate_factor: 1.6                # photos downloaded = n_sources x this (skips)
+  min_mask_box_iou: 0.7                # a mask must agree with its box, else the box is ignored
+  coco_annotations: data/coco/annotations/instances_val2017.json  # category list for the converted file
   conditions: [C1, C2, C3, C4]
   generators: [G1]                     # SDXL only (G3 dropped 2026-10-17)
   class_map:                           # Open Images label -> COCO category
@@ -226,6 +229,7 @@ ood:                                   # held-out source domain (week 4), test o
     Umbrella: umbrella
     Backpack: backpack
     Dog: dog
+    Person: person                     # labelled (people are never an insertion target)
 
 postproc:
   jpeg: [95, 75, 50]

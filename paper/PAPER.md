@@ -4,7 +4,8 @@
 >
 > | Item | State |
 > |---|---|
-> | Last updated | 2026-11-27 (audit done, no deadline; work paused 27 Oct to 27 Nov) |
+> | Last updated | 2026-11-30 (audit done, no deadline; work paused 27 Oct to 27 Nov) |
+> | Open Images held-out domain (Table 5b, §4, §7.5) | 2026-11-30: adapter, stage and config written and CPU-tested on synthetic files (branch week-4-robustness-openimages); no data downloaded, no run, so Table 5b and the photo count in §4 stay [[TBD]] |
 > | Robustness, post-processing (Table 5a, §7.5) | 2026-11-27 (run task4_robustness: postproc, detect, forensics, compose; evaluate_robustness 22:40Z UTC, clean side run task3_detection_natural): L3 AUROC 0.976 → 0.89–0.96, TruFor 0.907 → 0.61–0.81; thresholds fitted on clean val break (L3 TPR at 5% FPR 0.93 → 0.51 at JPEG 50; composed systems call 2–27% of found AI objects AI at JPEG 50); Figure 3 not drawn, Open Images (Table 5b) [[TBD]] |
 > | Composed systems (Table 4) | 2026-11-27 (run task3_detection_natural, compose + evaluate_compose 18:08Z UTC): joint AP 0.47–0.55 vs 0.31 without origin information; photographed objects called AI 0.0–0.3%, pasted objects 12–32%; abstention at ≤ 1% risk keeps 97–98% and withholds AI claims; §7.5 robustness and Open Images [[TBD]] |
 > | L3 crop classifier | 2026-11-26/27 (run task3_detection_natural, stages cropcls + evaluate_origin, CPU, from the saved CLIP features): Table 3 rows added (AUROC 0.976 vs real objects; 0.782 vs C3 pastes, 0.881 when pastes are training negatives); C2 sham-box rate [[TBD]]; no result yet for H4 |
