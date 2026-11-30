@@ -2233,3 +2233,26 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   to already-JPEG benchmark images; C2 sham boxes not in the derived set; Open Images (source domain
   half of H4) not done.
 - **Next:** Open Images adapter + SDXL generation (GPU), then origin-aware VLM prompts.
+
+## 2026-11-30: Open Images adapter written (H4, source-domain axis; code only, no data yet)
+
+- **What:** new stage `openimages` (`src/inlayfake/data/openimages.py`, `stages/openimages.py`,
+  `configs/task4_openimages.yaml`). It converts about 100 Open Images validation photos into a
+  **COCO-format** annotation file plus image folder, so `sample`, `plan`, `insert`, `detect`,
+  `forensics` and `compose` run on them unchanged. `--download` fetches the annotation CSVs, the
+  chosen photos and the mask PNGs (explicit flag; not run yet, waiting for the author's OK).
+- **Label rules:** `ood.class_map` (Person added so people are labelled, never an insertion target);
+  masks must agree with their box (IoU >= 0.7) to become instances; boxes without a mask and group
+  boxes become ignore regions; a mapped class with no image-level verdict is ignored for the whole
+  photo (`add_unverified_regions`, applied in `load_records`). Photos with EXIF rotation, short side
+  < 256 or no usable mask are skipped. Selection: class-balanced round robin, seeded. Ledger records
+  carry `source_dataset = openimages` and split `test` (`sample` and `generate` patched for this).
+- **Decision to flag:** only mapped classes are labelled, so detections of other COCO classes are
+  unscored false positives unless evaluation is restricted to the mapped classes; the OI evaluation
+  will use the mapped (insertable) classes only. No week-1 label audit exists for these photos.
+- **Tests:** `tests/test_openimages.py` (6 tests, synthetic files, no network): mask formats, tables,
+  balanced pick, conversion, skips, `sample`/`plan`/`generate` on the converted file.
+- **Not verified:** the real Open Images mask PNG geometry (full image vs box crop). `place_mask`
+  handles both and the IoU check drops disagreeing masks; check the kept share after the download.
+- **Next:** download (about 150 MB), build, then `sample`, `plan`, `insert` (GPU), `detect`,
+  `forensics`, `compose`, `scripts/evaluate_ood.py` [[TBD: not written yet]].
