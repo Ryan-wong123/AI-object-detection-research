@@ -122,7 +122,12 @@ def load_records(cfg: dict):
     if configured and not path.exists():  # a named file must exist: never score without it
         raise SystemExit(f"audit decisions file not found: {path} (audit.decisions)")
     decisions = read_decisions(path)
-    return apply_decisions(recs, decisions) if decisions else recs
+    recs = apply_decisions(recs, decisions) if decisions else recs
+    if any(r.source_dataset != "coco" for r in recs):  # held-out domain: unverified classes
+        from inlayfake.data.openimages import add_unverified_regions
+
+        recs = add_unverified_regions(recs, load_coco(cfg))
+    return recs
 
 
 def done_ids(path: Path) -> set[str]:

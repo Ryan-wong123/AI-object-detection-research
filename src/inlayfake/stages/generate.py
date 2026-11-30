@@ -106,6 +106,7 @@ def _non_generative(cfg, index, plan, src, wd, enc) -> int:
                 H,
                 sha256=sha256_file(orig_path),
                 instances=base,
+                source_dataset=src.get("source_dataset", "coco"),
             ),
             wd,
         )
@@ -117,7 +118,18 @@ def _non_generative(cfg, index, plan, src, wd, enc) -> int:
         path = wd / "images" / f"{rid}.jpg"
         sha = save_policy(img, path, enc)
         _write_record(
-            ImageRecord(rid, sid, split, "C1", path.as_posix(), W, H, sha256=sha, instances=base),
+            ImageRecord(
+                rid,
+                sid,
+                split,
+                "C1",
+                path.as_posix(),
+                W,
+                H,
+                sha256=sha,
+                instances=base,
+                source_dataset=src.get("source_dataset", "coco"),
+            ),
             wd,
         )
         n += 1
@@ -171,6 +183,7 @@ def _non_generative(cfg, index, plan, src, wd, enc) -> int:
                         sha256=sha,
                         edit=edit,
                         instances=inst,
+                        source_dataset=src.get("source_dataset", "coco"),
                     ),
                     wd,
                 )
@@ -272,6 +285,7 @@ def _generative_one(
             sha256=sha,
             edit=edit,
             instances=inst,
+            source_dataset=src.get("source_dataset", "coco"),
         ),
         wd,
     )

@@ -15,6 +15,9 @@ def run(cfg: dict) -> dict:
     index = load_coco(cfg)
     rng = np.random.default_rng(cfg["seed"])
     sources = sample_sources(index, cfg["sampling"], rng)
+    dataset = cfg.get("source_dataset", "coco")  # openimages: ledger records say so, test only
+    for s in sources:
+        s["source_dataset"] = dataset
     out = work_dir(cfg) / "sources.jsonl"
     write_jsonl(sources, out)
     summary = {"n_sources": len(sources), "splits": dict(Counter(s["split"] for s in sources))}

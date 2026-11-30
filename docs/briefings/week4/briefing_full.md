@@ -40,6 +40,13 @@ New stage `postproc` builds a derived test-only benchmark (2,274 images; JPEG 95
 blur, screenshot); detectors, forensics and composed systems are re-run on it, with every threshold,
 weight and calibration fitted on clean val (`scripts/evaluate_robustness.py`, about 2 h on CPU).
 
+### 4. Open Images adapter (30 Nov, code only)
+
+New stage `openimages` converts about 100 Open Images validation photos to COCO format so the
+existing stages run unchanged (masks to instances, unmasked boxes and unverified classes to ignore
+regions, Person labelled but never inserted). Tested on synthetic files (`tests/test_openimages.py`).
+The download (about 150 MB) and the SDXL run have not started; no Open Images numbers yet.
+
 ## Results
 
 | Item | Value |
@@ -77,7 +84,7 @@ and the pasted-object counts are small.
 
 ## Next steps
 
-1. Step 4: Open Images adapter and SDXL generation (H4 source domain), then the origin-aware VLM prompts.
+1. Step 4 (in progress): download Open Images, run the stages and write `evaluate_ood.py` (H4 source domain); then the origin-aware VLM prompts.
 
 ## To discuss
 
