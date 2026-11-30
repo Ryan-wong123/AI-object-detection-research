@@ -63,6 +63,12 @@ def read_csv(path: str | Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def read_class_descriptions(path: str | Path) -> list[dict]:
+    """The class list has no header row: ``MID,DisplayName``."""
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        return [{"LabelName": r[0], "DisplayName": r[1]} for r in csv.reader(f) if len(r) >= 2]
+
+
 def class_mids(desc_rows: list[dict], class_map: dict[str, str]) -> dict[str, tuple[str, str]]:
     """{MID: (open images name, COCO name)} for the mapped classes; a missing name is an error."""
     by_name = {r["DisplayName"]: r["LabelName"] for r in desc_rows}
@@ -84,7 +90,7 @@ def image_level(rows: list[dict], wanted: set[str]) -> dict[str, dict[str, int]]
     """{ImageID: {MID: confidence}} for the wanted images (1 = verified present, 0 = absent)."""
     out: dict[str, dict[str, int]] = defaultdict(dict)
     for r in rows:
-        if r["ImageID"] in wanted and r.get("Source", "").startswith(("verification", "human")):
+        if r["ImageID"] in wanted and "verification" in r.get("Source", ""):
             out[r["ImageID"]][r["LabelName"]] = int(float(r["Confidence"]))
     return dict(out)
 
