@@ -1,0 +1,62 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Week 4 · Origin systems, robustness, held-out domain</title><style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f24; --muted: #5f6470; --line: #d9dbe0;
+  --accent: #2463c2; --gt: #1f7a4d; --audit: #2463c2; --tp: #1f9d55; --fp: #e0662b;
+  --ign: #8a8f98; --miss: #c2185b; --ins: #8e44ad; --mod: #b7791f; --plan: #c9a400;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171c; --panel: #1e2128; --ink: #e8e9ec; --muted: #a3a8b3; --line: #343842;
+    --accent: #5b9bf0; --gt: #3fbf7f; --audit: #5b9bf0; --tp: #3ccf7a; --fp: #ff8a4c;
+    --ign: #9aa0aa; --miss: #ff5c9a; --ins: #c084fc; --mod: #f0b429; --plan: #ffd84d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171c; --panel: #1e2128; --ink: #e8e9ec; --muted: #a3a8b3; --line: #343842;
+  --accent: #5b9bf0; --gt: #3fbf7f; --audit: #5b9bf0; --tp: #3ccf7a; --fp: #ff8a4c;
+  --ign: #9aa0aa; --miss: #ff5c9a; --ins: #c084fc; --mod: #f0b429; --plan: #ffd84d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex;
+  flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+header h1 span, .muted { color: var(--muted); font-weight: 400; }
+label { color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+select, input[type=text], button { font: inherit; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+main { padding: 8px 16px 40px; max-width: 1600px; }
+.note { color: var(--muted); margin: 10px 0; max-width: 900px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 0; color: var(--muted);
+  font-size: 13px; }
+.sw { display: inline-block; width: 14px; height: 10px; border: 2px solid; margin-right: 5px;
+  vertical-align: -1px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  margin: 12px 0; padding: 10px 12px; }
+.card h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+.card h2 span { color: var(--muted); font-weight: 400; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.panel .t { font-size: 12px; margin-bottom: 3px; display: flex; justify-content: space-between;
+  gap: 6px; }
+.panel .t b { font-weight: 600; }
+.panel .t i { font-style: normal; color: var(--muted); }
+.wrap { position: relative; width: 100%; line-height: 0; }
+.wrap img { width: 100%; height: auto; display: block; border-radius: 4px; }
+.wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.empty { color: var(--muted); padding: 30px; text-align: center; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+
+main { max-width: 1100px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0 4px; }
+th, td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+h2.sec { font-size: 17px; margin: 28px 0 4px; }
+figure { margin: 10px 0; } figure img { max-width: 100%; border-radius: 6px; background: #fff; }
+figcaption { color: var(--muted); font-size: 13px; }
+.neg { color: var(--fp); font-weight: 600; }
+</style></head><body><header><h1>Week 4 <span>· Origin systems, robustness, held-out domain</span></h1><span class='muted'>Last updated 1 Dec 2026 · Ryan Wong · numbers come from paper/results/</span></header><main><h2 class='sec'>1. L3 crop classifier and the sham-box control (test, 90 AI objects)</h2><table><tr><th>Method</th><th>AUROC vs real</th><th>AUROC vs pasted</th><th>TPR at 5% FPR</th><th>Real called AI</th><th>C2 sham boxes flagged</th><th>C4 boxes flagged</th></tr><tr><td>L3 crop classifier</td><td>0.976 [0.959, 0.988]</td><td>0.782</td><td>93.3%</td><td>4.1%</td><td>66.7% [56.7, 76.7]</td><td>88.9%</td></tr><tr><td>L3, pasted objects also negatives</td><td>0.979 [0.959, 0.992]</td><td>0.881</td><td>93.3%</td><td>4.2%</td><td>64.4% [54.4, 74.4]</td><td>87.8%</td></tr><tr><td>TruFor, region mean</td><td>0.907 [0.870, 0.937]</td><td>0.532</td><td>56.7%</td><td>7.1%</td><td>44.4% [34.4, 54.4]</td><td>53.3%</td></tr><tr><td>UnivFD, object crop</td><td>0.675 [0.617, 0.731]</td><td>0.334</td><td>4.4%</td><td>52.1%</td><td>94.4% [90.0, 98.9]</td><td>90.0%</td></tr></table><p class='note'>L3 separates AI from real objects best, but it also flags <b>66.7%</b> of repainted-background boxes (no object) at the same threshold: part of its signal is regenerated pixels. Run task3_detection_natural.</p><h2 class='sec'>2. Composed systems (detector + origin score on its own boxes)</h2><table><tr><th>Detector + L3</th><th>Joint AP</th><th>AI found, called AI</th><th>Photographed called AI</th><th>Pasted called AI</th><th>Coverage at 1% risk</th></tr><tr><td>Faster R-CNN</td><td>0.516 [0.448, 0.539]</td><td>74.6%</td><td>0.1%</td><td>14.6%</td><td>97.2%</td></tr><tr><td>YOLO11-m</td><td>0.496 [0.431, 0.529]</td><td>80.0%</td><td>0.3%</td><td>12.2%</td><td>98.2%</td></tr><tr><td>RT-DETR</td><td>0.518 [0.453, 0.548]</td><td>69.2%</td><td>0.2%</td><td>14.3%</td><td>97.9%</td></tr><tr><td>Grounding DINO</td><td>0.548 [0.482, 0.575]</td><td>90.0%</td><td>0.3%</td><td>25.0%</td><td>97.8%</td></tr></table><p class='note'>Without origin information the joint AP is 0.31. L3 trained with pasted objects as negatives; calibration and abstention threshold fitted on val.</p><h2 class='sec'>3. Robustness to post-processing (test, thresholds from clean val)</h2><figure><img src='fig3_perturbation.png' alt='AUROC and detection rate per perturbation'><figcaption>Figure 3. Left: ranking (AUROC with 95% intervals). Right: AI objects caught at the threshold fixed on clean val.</figcaption></figure><table><tr><th>AUROC</th><th>clean</th><th>JPEG 95</th><th>JPEG 75</th><th>JPEG 50</th><th>resize ×0.5</th><th>blur σ=1</th><th>screenshot</th></tr><tr><td>L3</td><td>0.976</td><td>0.975</td><td>0.949</td><td>0.908</td><td>0.891</td><td>0.909</td><td>0.961</td></tr><tr><td>TruFor region mean</td><td>0.907</td><td>0.907</td><td>0.807</td><td>0.763</td><td>0.608</td><td>0.641</td><td>0.808</td></tr><tr><td>UnivFD crop</td><td>0.675</td><td>0.674</td><td>0.605</td><td>0.591</td><td>0.606</td><td>0.677</td><td>0.653</td></tr><tr><td>L3 TPR at clean-val 5% FPR</td><td>93.3%</td><td>92.2%</td><td>76.7%</td><td><span class='neg'>51.1%</span></td><td>80.0%</td><td>66.7%</td><td>96.7%</td></tr></table><p class='note'>The ranking mostly survives; the decision threshold does not (L3 detection rate 0.933 → 0.511 at JPEG 50). Run task4_robustness.</p><h2 class='sec'>4. Held-out source domain: Open Images (97 photographs, 77 AI objects)</h2><table><tr><th>Method</th><th>AUROC, COCO (6 classes)</th><th>AUROC, Open Images</th><th>Real called AI, COCO</th><th>Real called AI, Open Images</th></tr><tr><td>L3 crop classifier</td><td>0.967 [0.892, 0.999]</td><td>0.892 [0.853, 0.924]</td><td>5.0%</td><td>16.5%</td></tr><tr><td>L3, pasted objects also negatives</td><td>0.972 [0.895, 1.000]</td><td>0.903 [0.865, 0.937]</td><td>5.0%</td><td>15.8%</td></tr><tr><td>TruFor, region mean</td><td>0.948 [0.869, 0.992]</td><td>0.881 [0.843, 0.909]</td><td>8.0%</td><td>19.0%</td></tr><tr><td>UnivFD, object crop</td><td>0.739 [0.557, 0.891]</td><td>0.751 [0.698, 0.802]</td><td>56.9%</td><td>41.0%</td></tr></table><p class='note'>Nothing is fitted on Open Images. The COCO side has only 10 AI objects in these classes, so the AUROC drop is not shown to be significant; the val-fitted threshold falsely accuses 16.5% of real objects instead of 5.0%. Photos with detections: <a href='../week4_open_images/index.html'>Open Images viewer</a>. Run task4_openimages.</p><h2 class='sec'>5. VLM origin claims (H5, 90 AI objects)</h2><table><tr><th>Model</th><th>Prompt</th><th>AI objects called AI</th><th>called photographed</th><th>unknown</th></tr><tr><td>Evidence only (no VLM)</td><td>origin-aware</td><td>50.0% [40.0, 60.0]</td><td>18.9%</td><td>0.0%</td></tr><tr><td>Florence-2</td><td>grounded</td><td>0.0% [0.0, 0.0]</td><td>0.0%</td><td>0.0%</td></tr><tr><td>Florence-2</td><td>plain</td><td>0.0% [0.0, 0.0]</td><td>0.0%</td><td>0.0%</td></tr><tr><td>Qwen2.5-VL-3B</td><td>grounded</td><td>1.1% [0.0, 3.3]</td><td>55.6%</td><td>4.4%</td></tr><tr><td>Qwen2.5-VL-3B</td><td>origin-aware</td><td>3.3% [0.0, 7.8]</td><td>60.0%</td><td>5.6%</td></tr><tr><td>Qwen2.5-VL-3B</td><td>plain</td><td>0.0% [0.0, 0.0]</td><td>12.2%</td><td>8.9%</td></tr></table><p class='note'><b>Negative finding:</b> given the L3 probabilities Qwen2.5-VL calls 3.3% of AI objects AI; the evidence alone calls 50.0%. The small VLM ignores the evidence. Run task3_detection_natural.</p></main></body></html>

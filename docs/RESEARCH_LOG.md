@@ -2137,3 +2137,231 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   schema.
 - **Open:** laptop GPU model and VRAM; professor sign-off on the scope.
 - **Next:** COCO download + `sample` and `plan` stages; generator wrapper for G1; 50-source pilot.
+
+## 2026-11-27: Edit review done, no deadline, break (author report)
+
+- **Author reported:** the review of the C2/C3/C4 edits is finished; the work was paused 27 Oct to
+  27 Nov (no unlogged work); there is no longer a submission deadline.
+- **Open:** how many edits were rejected [[TBD]]; if any, regenerate them and re-run detection and
+  forensics for those images only.
+- **Changed:** AGENTS.md and PRD.md deadline text; PAPER.md Status box; week-3 briefing next steps.
+
+## 2026-11-27: Week 3 merged into main; week 4 started
+
+- **Done:** week-3 work committed and merged (no fast-forward) into local `main`; branch
+  `week-4-robustness-openimages` created; `docs/briefings/week4/` created with the plan.
+- **Not done:** `main` is not pushed to origin (the push was blocked; the author decides).
+- **Next:** L3 crop classifier (CPU), then `compose` and calibration, `postproc`, Open Images.
+
+## 2026-11-27: L3 crop classifier (run `task3_detection_natural`, stage `cropcls`)
+
+- **What:** new CPU stage `cropcls` (`forensics/crop_classifier.py`): L2-normalised CLIP ViT-L/14
+  crop features saved by the UnivFD pass + logistic regression (balanced classes), fit on the
+  **train** split only, C from {0.01, 0.1, 1, 10} chosen on val AUROC. Two variants: `crop_cls`
+  (positives: C4 AI objects; negatives: photographed objects of C1–C4) and `crop_cls_paste` (also
+  the C3 pasted real objects as negatives). C0 and mixed/modified objects are left out. Runs in
+  1:38 on CPU (`run_cropcls_2026-11-26T165243Z`; clock is UTC); H3 tables by
+  `scripts/evaluate_origin.py` (`run_evaluate_origin_2026-11-26T165329Z`); the earlier methods'
+  rows are unchanged.
+- **Training set:** 7,797 train objects, 249 AI (`crop_cls`); 8,046 (`crop_cls_paste`). Both chose
+  C = 10, the edge of the grid. Val AUROC 0.981 / 0.969.
+- **Test (90 AI objects vs 2,580 real; `paper/results/task3_h3_origin.csv`):** AUROC 0.976
+  [0.959, 0.988] (`crop_cls`), 0.979 [0.963, 0.992] (`crop_cls_paste`); TPR at val 5% FPR 93.3%;
+  false accusation at the 80%-TPR threshold 4.1% / 4.2%. **Against C3 pastes:** 0.782
+  [0.727, 0.838] without pastes in training, 0.881 [0.835, 0.926] with; 58.9% / 37.8% of pasted
+  objects still called AI.
+- **Interpretation:** L3 is the first method here that is strong per object, and unlike TruFor it
+  is not at chance against pastes. Without pastes in training part of the signal is compositing
+  (0.78 vs 0.98). Not yet known: whether it holds on other source domains and post-processing (H4),
+  and how often it flags C2 sham boxes (the edit-box crop features were not saved).
+- **Caveats:** 249 positives; one generator; C at the grid edge (a larger grid was not tried).
+- **Tests:** `tests/test_crop_classifier.py`; full suite 157 passed when run alone (two failures in
+  `test_replan.py` appeared only while two pytest runs shared a temp folder and pass on their own).
+- **Next:** composed systems (joint AP, calibration, abstention); crop features for the C2 boxes.
+
+## 2026-11-27: Composed systems: joint AP, calibration, abstention (run `task3_detection_natural`)
+
+- **What:** new stage `compose` (GPU): CLIP ViT-L/14 features of the crop (box x 1.3, squared, 224) at
+  every detection with score >= 0.1 (max 50 per image) of the four detectors, on val + test images of
+  C1-C4 (747 images x 4 detectors; `run_compose_2026-11-26T172008Z`, about 3 min per detector; the
+  first background process died after Faster R-CNN and the stage was resumed). Then
+  `scripts/evaluate_compose.py` (CPU; `run_evaluate_compose_2026-11-26T180808Z`): the L3 weights
+  (now saved as `forensics/<variant>_weights.npz`) score every box; Platt calibration fitted on
+  val detections that find a photographed or AI object; abstention threshold on val; test metrics.
+  New modules `eval/calibration.py`, `eval/joint_ap.py`, `eval/composed.py`; `build_coco` got
+  `drop_origins`; tests in `tests/test_composed.py` (hand-computed ECE, Brier, risk-coverage,
+  matching, joint AP).
+- **Definitions:** joint AP = mean over {photographed, AI} of the AP in which a detection ranks by
+  score x p(origin) and is a TP only if it finds an object of that origin; real pasted = photographed;
+  mixed/modified = ignore. Calibration and selective metrics use detections (score >= 0.5) that find
+  a photographed or AI object, one to one.
+- **Results (test; `paper/results/task4_composed.csv`):** joint AP 0.472-0.548 with L3 vs 0.307-0.318
+  with no origin information; best Grounding DINO + L3 (pasted negatives) 0.548 [0.482, 0.575]; CIs
+  overlap across detectors. ECE 0.009-0.015. Photographed objects called AI 0.0-0.3%, AI objects
+  found called AI 60-90%, pasted real objects called AI 12-32% (28-48 per detector).
+- **Decision to flag:** the abstention target was first 5% selective risk, which did not bind
+  (coverage 100%, full-coverage risk is 1-2% on val). Changed to 1% after seeing this (stated in the
+  paper); with it coverage is 97-98% and the AI objects called AI drop to 23-72% (abstention mainly
+  withholds AI claims).
+- **Caveats:** conditional on detection (30-63 of 90 AI objects found per detector); pasted-object
+  counts are small; boxes, not masks; one generator.
+- **Next:** robustness (`postproc`), then Open Images (H4), origin-aware VLM prompts.
+
+## 2026-11-27: Robustness to post-processing (H4, first axis; runs `task4_robustness`, clean side `task3_detection_natural`)
+
+- **What:** new stage `postproc` (CPU) builds `data/inlayfake_v4_post`: the 109 test photographs'
+  C1-C4 images (2,274 derived images) re-encoded as JPEG 95/75/50, x0.5 resize, blur sigma 1 and a
+  screenshot (x0.8 PNG); labels final, boxes and masks scaled. Then `detect` (four detectors),
+  `forensics` (hand-crafted, TruFor, UnivFD), `compose` (CLIP features at the detectors' boxes) on it
+  (`configs/task4_robustness.yaml`), and `scripts/evaluate_robustness.py` (CPU, run
+  `evaluate_robustness_2026-11-26T224050Z`; 56 composed combinations took about 2 h). Everything fitted
+  (directions, thresholds, L3 weights, Platt, abstention tau) comes from clean val, unchanged.
+  Tests in `tests/test_postproc.py`. Tables: `paper/results/task4_robust_{detectors,origin,composed}.csv`.
+- **Sanity:** JPEG 95 reproduces the clean numbers to within 0.01 everywhere.
+- **Results (test):** L3 AUROC 0.976 -> 0.975 / 0.949 / 0.908 / 0.891 / 0.909 / 0.961 (JPEG 95/75/50,
+  x0.5, blur, screenshot); TruFor region-mean 0.907 -> 0.607-0.907 (0.608 at x0.5, 0.641 blur);
+  UnivFD 0.59-0.68; hand-crafted stay near chance. L3 TPR at the val 5%-FPR threshold 0.933 -> 0.511
+  at JPEG 50. Composed systems: joint AP 0.47-0.55 -> 0.37-0.44 at JPEG 50/x0.5; AI objects called
+  AI 60-90% -> 2-27% at JPEG 50 and 8-24% at blur; pasted objects called AI falls under JPEG (25% -> 3%
+  Faster R-CNN) and rises under resize/screenshot (up to 47% YOLO). ECE stays at 0.007-0.048.
+  Detector AP on AI-inserted objects falls more than on original objects at x0.5 and blur (point
+  estimates).
+- **Interpretation:** rankings mostly survive (AUROC down 0.02-0.09 for L3), but the clean-val
+  thresholds do not: scores shift down and the systems go silent under JPEG, and false accusations
+  rise under resize. ECE hides this because photographed detections dominate it.
+- **Negative / limits:** TruFor loses most; no augmentation training tried; perturbations are applied
+  to already-JPEG benchmark images; C2 sham boxes not in the derived set; Open Images (source domain
+  half of H4) not done.
+- **Next:** Open Images adapter + SDXL generation (GPU), then origin-aware VLM prompts.
+
+## 2026-11-30: Open Images adapter written (H4, source-domain axis; code only, no data yet)
+
+- **What:** new stage `openimages` (`src/inlayfake/data/openimages.py`, `stages/openimages.py`,
+  `configs/task4_openimages.yaml`). It converts about 100 Open Images validation photos into a
+  **COCO-format** annotation file plus image folder, so `sample`, `plan`, `insert`, `detect`,
+  `forensics` and `compose` run on them unchanged. `--download` fetches the annotation CSVs, the
+  chosen photos and the mask PNGs (explicit flag; not run yet, waiting for the author's OK).
+- **Label rules:** `ood.class_map` (Person added so people are labelled, never an insertion target);
+  masks must agree with their box (IoU >= 0.7) to become instances; boxes without a mask and group
+  boxes become ignore regions; a mapped class with no image-level verdict is ignored for the whole
+  photo (`add_unverified_regions`, applied in `load_records`). Photos with EXIF rotation, short side
+  < 256 or no usable mask are skipped. Selection: class-balanced round robin, seeded. Ledger records
+  carry `source_dataset = openimages` and split `test` (`sample` and `generate` patched for this).
+- **Decision to flag:** only mapped classes are labelled, so detections of other COCO classes are
+  unscored false positives unless evaluation is restricted to the mapped classes; the OI evaluation
+  will use the mapped (insertable) classes only. No week-1 label audit exists for these photos.
+- **Tests:** `tests/test_openimages.py` (6 tests, synthetic files, no network): mask formats, tables,
+  balanced pick, conversion, skips, `sample`/`plan`/`generate` on the converted file.
+- **Not verified:** the real Open Images mask PNG geometry (full image vs box crop). `place_mask`
+  handles both and the IoU check drops disagreeing masks; check the kept share after the download.
+- **Next:** download (about 150 MB), build, then `sample`, `plan`, `insert` (GPU), `detect`,
+  `forensics`, `compose`, `scripts/evaluate_ood.py` [[TBD: not written yet]].
+
+## 2026-11-30: Open Images downloaded and converted (H4); chain started
+
+- **Download (explicit OK from the author):** `inlayfake openimages --download`: four annotation CSVs
+  (class list, validation segmentation, boxes, image labels), 160 candidate photos and 236 mask PNGs,
+  131 MB in `data/openimages` (git-ignored). Two bugs found with the real files and fixed: the class
+  list has no header row; image-level verdicts come from two verification sources.
+- **Build:** 100 photographs (110 processed, 10 skipped: no usable mask), 152 mask instances and 21
+  ignore boxes. Masks are full-image PNGs at the original resolution (e.g. 1600x1200 for a 1024x768
+  photo); stretching them to the image gave a mask/box IoU >= 0.7 for 94% of 81 masks checked by hand-
+  written test (first 60 photos).
+- **Deviation to flag:** the validation segmentation has **no masks for chair, bench, umbrella and
+  houseplant** (mask rows: dog 293, bottle 278, person 269, coffee cup 185, vase 85, mug 41, backpack
+  31, clock 20). The held-out set therefore has six insertable classes (backpack 21, bottle 34, clock
+  10, cup 32, dog 20, vase 35 instances) instead of ten. Paper §4 says so. Masks for the missing
+  classes (e.g. from a segmenter on the boxes) were not added.
+- **Run (started 20:41 local):** `plan` (Qwen3-VL placement), `insert` (SDXL, verify), `detect`,
+  `forensics`, `compose` on `configs/task4_openimages.yaml` (`/tmp`-style chain script in the temp
+  folder; run `task4_openimages`, work dir `data/inlayfake_oi`). `scripts/evaluate_ood.py` written
+  (COCO test restricted to the same classes vs Open Images; fits from COCO val); **not run, not yet
+  tested** because it needs these outputs.
+- **Next:** wait for the chain, run `evaluate_ood.py`, fill Table 5b.
+
+## 2026-12-01: Open Images held-out domain evaluated (H4, source-domain axis)
+
+- **Run task4_openimages:** `insert` finished 23:47 (about 2.75 h, several rounds), `detect` 23:58,
+  `forensics` 00:05, `compose` 00:09. Ledger: C0 and C1 97 photographs, C2/C3/C4 77 each (20 of 97
+  photographs got no verified edit). `scripts/evaluate_ood.py` first run gave AP 0.0 everywhere: the
+  AP functions take category names and I passed COCO ids; fixed, re-run (2026-11-30T16:17:06Z UTC).
+  Origin tables were unaffected.
+- **Setup:** nothing fitted on Open Images; COCO test restricted to the six classes present, so the
+  COCO side has only 10 AI objects (wide intervals).
+- **Result:** L3 AUROC 0.892 [0.853, 0.924] (photographed negatives) / 0.902 (with pastes) vs 0.967 /
+  0.972 on COCO; TruFor 0.880 vs 0.947; UnivFD 0.751 vs 0.738. COCO and Open Images intervals overlap,
+  so the AUROC drop is not shown to be significant. L3 false accusation at the val 80%-TPR threshold
+  16.5% [11.5, 22.7] vs 5.0%; TruFor 19.0% vs 8.0%; TPR at val 5% FPR held (0.87 vs 0.90). Composed
+  systems: photographed called AI 0.0-1.2%, AI found called AI 54-67% (n 33-59; COCO has 3-7, not
+  comparable), coverage 87-93%. Detector AP higher on Open Images (e.g. RT-DETR originals 0.853 vs
+  0.465), reflecting the six-class label set; original-vs-AI gap mixed in sign.
+- **Surprise / untested:** the JPEG-bag hand-crafted score rises 0.587 -> 0.817 on Open Images but with
+  77% false accusation. Possible source-format shortcut (different JPEG history before the q=95
+  re-encode); not tested.
+- **Conclusion for H4:** methods and ranking transfer, val-fitted thresholds do not (same as the
+  post-processing axis). Limits: six classes, one generator, no label audit, class mix differs.
+- **Records:** `paper/results/task4_ood_*.csv`, PAPER Table 5b + finding, Status box, week-4 briefing.
+- **Next:** origin-aware VLM prompts + caption evaluation (H5, GPU); Figure 3; L3 sham-box rate.
+
+## 2026-12-01: origin-aware VLM setting written; CPU evidence-only reference run (H5)
+
+- **Code:** `vlm/evidence.py` (Platt calibration of the L3 score on val, `p_ai` attached to the
+  grounding boxes), `origin_aware` prompt in `configs/default.yaml`, `QwenVL25.origin_aware`, an
+  `EvidenceOnly` reference model (no GPU), per-model `settings` in the `vlm` stage, `configs/task4_vlm.yaml`.
+  Florence-2 stays on plain and grounded only: it cannot follow the instruction (deviation from the PRD's
+  three settings for both models). Model input = final image + detector boxes + L3 probabilities of those
+  boxes (golden rule 3 holds). Tests: 2 new in `tests/test_vlm.py`.
+- **Run (CPU, run task3_detection_natural, 270 images, 5 s):** evidence-only calls 50.0% [40.0, 60.0] of
+  the 90 AI objects AI (18.9% photographed, 31.1% not found at detector score 0.5), 0.0% of 567 unedited
+  real objects, 8.9% [3.3, 15.6] of 90 pasted objects; 54% of C4 images and 9% of C3 images carry an AI claim,
+  0% of C1. `evaluate_origin.py` re-run (tables for the other settings unchanged).
+- **Not done:** the Qwen2.5-VL origin-aware row (GPU). Command in the paper's Table 6 caption and the
+  briefing. H5 stays open until that row exists.
+- **Next:** run Qwen2.5-VL origin_aware on the laptop, then `evaluate_origin.py`; fill the `[[TBD]]` row.
+
+## 2026-12-01: Qwen2.5-VL origin-aware run (H5): negative
+
+- **Run:** `python -m inlayfake vlm --config configs/task4_vlm.yaml` on the laptop GPU (270 images, about
+  30 min, 7-9 s per image), then `evaluate_origin.py` (run task3_detection_natural).
+- **Result:** with the L3 probabilities in the prompt Qwen2.5-VL calls 3.3% [0.0, 7.8] of 90 AI objects
+  AI, 60.0% photographed, 5.6% unknown, 31.1% not mentioned; 0.2% of 567 real and 3.3% of 90 pasted
+  objects AI; 2.2% of C1 images any AI claim. Grounded without evidence was 1.1% / 55.6%; evidence alone
+  50.0%. Claim counts: 1,562 photographed, 163 unknown, 23 ai.
+- **Interpretation:** the 3B model mostly ignores the evidence. H5 (grounding evidence reduces false
+  origin claims) is not supported in this form; reported as a negative finding. Untested: larger VLMs,
+  a prompt that says what the probability means, fine-tuning.
+- **Records:** PAPER Table 6 row + finding + Status box, `paper/results/task3_vlm_*.csv`, briefing.
+- **Next:** Figure 3; L3 sham-box rate; week-4 results page; paper pass.
+
+## 2026-12-01: Figure 3 and the week-4 results page
+
+- **Figure 3:** `scripts/figure_perturbation.py` draws AUROC (with intervals) and the fixed-threshold
+  detection rate per perturbation from `paper/results/task4_robust_origin.csv` ->
+  `paper/figures/fig3_perturbation.{png,pdf}`; placed in PAPER §7.5.
+- **Results pages:** `scripts/build_week4_page.py` -> `docs/results/week4_summary/index.html`, all
+  numbers read from `paper/results/*.csv`; `viewer --share` on the Open Images run ->
+  `docs/results/week4_open_images/` (20 MB, 97 photographs with every detector's boxes). Both added as
+  tabs in `docs/index.html` (`WEEKS`).
+- **Correction:** a cross-check of the page against the CSVs showed that several Open Images numbers
+  I had entered in the paper were truncated instead of rounded (e.g. L3 false accusation 16.4% -> 16.5%,
+  TruFor 18.9% -> 19.0%, one interval end 0.852 -> 0.853, composed range 54-66% -> 54-67%, coverage
+  86-93% -> 87-93%). All corrected in paper, log and briefing against the CSVs. `PAPER.md` also had
+  17 lines ending in a stray `\r\r\n` (git treated the file as binary): normalised to CRLF.
+- **Side effect of the sham-box run:** re-running `evaluate_origin.py` with the new edit-box rows shifted the
+  random stream, so the bootstrap intervals of `crop_cls_paste` changed by at most 0.004 (AUROC 0.979
+  [0.963, 0.992] -> [0.959, 0.992]; vs pasted [0.835, 0.926] -> [0.838, 0.923]); point estimates are identical.
+  Paper, briefing and slides updated to the CSV.
+- **Next:** the number of edits you rejected in your review (`[[TBD]]`); push the branches.
+
+## 2026-12-01: L3 sham-box (C2) rate
+
+- **Code:** `cropcls.edit_box_rows` (config `task3_detection_natural.yaml`): CLIP feature of the planned
+  edit box of every edited image (1,279 boxes, GPU, a few minutes), L3 logit with the fitted weights,
+  written as `crop_cls*__editbox.jsonl`; `evaluate_origin.py` picks them up. 1 unit test.
+- **Result (run task3_detection_natural, 80%-TPR threshold fitted on val):** L3 flags 66.7% [56.7, 76.7] of
+  the 90 C2 sham boxes (64.4% [54.4, 74.4] with pasted negatives) vs 88.9% / 87.8% of the C4 boxes.
+  TruFor region-mean flags 44.4%, UnivFD crop 94.4%.
+- **Interpretation:** L3 is not specific to AI objects: it responds to regenerated background as well.
+  Its AUROC against real objects (0.976) therefore partly measures editing, like the pixel methods.
+  All earlier L3 numbers are unchanged (refit is deterministic).
+- **Records:** PAPER Table 3 rows, §7.4 text, Status box, `paper/results/task3_h3_origin.csv`, briefing.

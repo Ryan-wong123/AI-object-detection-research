@@ -92,5 +92,8 @@ def boxes_prompt_lines(boxes: list[dict], sx: float = 1.0, sy: float = 1.0) -> s
     for b in boxes:
         x, y, w, h = b["bbox"]
         c = [round(x * sx), round(y * sy), round((x + w) * sx), round((y + h) * sy)]
-        lines.append(f"{b['id']}: {b['category']} {json.dumps(c)}")
+        line = f"{b['id']}: {b['category']} {json.dumps(c)}"
+        if "p_ai" in b:  # origin-aware setting: the forensic estimate for this box
+            line += f", forensic AI probability {b['p_ai']:.2f}"
+        lines.append(line)
     return "\n".join(lines)

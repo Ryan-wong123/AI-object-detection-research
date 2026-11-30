@@ -20,8 +20,10 @@ STAGES = {
     "insert": "generate + verify in rounds until every edit passed or ran out of attempts",
     "detect": "run the four detector families",
     "forensics": "run hand-crafted and learned forensic methods",
-    "compose": "pair detections with origin scores; abstention",
-    "postproc": "derive robustness variants of test images",
+    "cropcls": "L3 crop classifier: CLIP features + logistic regression (CPU)",
+    "compose": "CLIP features of crops at predicted boxes (composed origin systems, CPU/GPU)",
+    "postproc": "derive robustness variants (JPEG, resize, blur, screenshot) of the test images",
+    "openimages": "Open Images held-out domain: build the COCO-format subset (--download: fetch)",
     "evaluate": "compute metrics with grouped bootstrap CIs",
     "report": "per-image table of the photos used and what each detector found",
     "viewer": "web page comparing COCO labels with every detector's boxes",
@@ -45,6 +47,10 @@ IMPLEMENTED = {
     "spots",
     "editaudit",
     "vlm",
+    "cropcls",
+    "compose",
+    "postproc",
+    "openimages",
 }
 
 
@@ -116,6 +122,12 @@ def main(argv: list[str] | None = None) -> int:
                 action="store_true",
                 help="with --review: write the page into the week's website folder (docs/results/)",
             )
+        if name == "openimages":
+            p.add_argument(
+                "--download",
+                action="store_true",
+                help="fetch the annotation files, the chosen photos and their masks (network)",
+            )
         if name in ("spots", "editaudit"):
             p.add_argument(
                 "--serve", action="store_true", help="also serve it and save every click"
@@ -139,6 +151,8 @@ def main(argv: list[str] | None = None) -> int:
     kwargs = {"limit": args.limit} if getattr(args, "limit", None) is not None else {}
     if getattr(args, "share", False):
         kwargs["share"] = True
+    if getattr(args, "download", False):
+        kwargs["download_files"] = True
     if getattr(args, "review", False):
         kwargs["review"] = True
     if getattr(args, "serve", False):

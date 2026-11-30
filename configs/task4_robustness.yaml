@@ -1,0 +1,23 @@
+# Task 4, robustness: detectors and forensics on the derived test images
+# (data/inlayfake_v4_post/ledger.jsonl, written by `postproc`). The labels in that ledger are final
+# (audit decisions already applied), so the decisions file here is an empty one that `postproc`
+# creates.
+#
+#   python scripts/run_stages.py configs/task4_robustness.yaml detect forensics
+inherit: task3_detection_natural.yaml
+run_name: task4_robustness
+paths:
+  work: data/inlayfake_v4_post
+audit:
+  decisions: data/inlayfake_v4_post/audit_decisions.csv
+conditions: [C1, C2, C3, C4]
+forensics:
+  run_learned: [trufor, univfd]
+  edit_box_rows: false
+site:
+  week: 4
+  title: Robustness and held-out domain
+  folder: week4_robustness
+robustness:
+  clean_config: configs/task3_detection_natural.yaml   # clean images, val fits, L3 weights
+  postproc_config: configs/task4_postproc.yaml         # the variants, in order

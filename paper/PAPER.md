@@ -4,12 +4,16 @@
 >
 > | Item | State |
 > |---|---|
-> | Last updated | 2026-10-26 |
-> | H3 and H5 (Stage 2 baseline) | 2026-10-26 (evaluate_origin 09:15Z UTC): §7.4 Table 3 + finding (TruFor region-pooled AUROC 0.907, but 0.532 vs C3 pastes, flags 44% of C2 sham boxes: detects editing, not AI origin), §7.6 forensic and detector controls, §7.7 Table 6 + finding (VLMs: no false-AI claims, 1/90 AI objects called AI), Abstract H3 and H5-baseline clauses. Waiting: Table 4 (composed systems), L3, origin-aware prompts, false detections in C2 boxes [[TBD]] |
+> | Last updated | 2026-12-01 (audit done, no deadline; work paused 27 Oct to 27 Nov) |
+> | Open Images held-out domain (Table 5b, §4, §7.5) | 2026-12-01 (run task4_openimages: insert, detect, forensics, compose; evaluate_ood 2026-11-30T16:17:06Z UTC, CPU): Table 5b and finding drafted; 97 photographs, 77 verified AI objects, six classes. Methods transfer (L3 AUROC 0.89–0.90 vs 0.97 on COCO, overlapping intervals), val-fitted thresholds do not (L3 false accusation 16.5% vs 5.0%). Cause of the JPEG-bag rise untested |
+> | Robustness, post-processing (Table 5a, §7.5) | 2026-11-27 (run task4_robustness: postproc, detect, forensics, compose; evaluate_robustness 22:40Z UTC, clean side run task3_detection_natural): L3 AUROC 0.976 → 0.89–0.96, TruFor 0.907 → 0.61–0.81; thresholds fitted on clean val break (L3 TPR at 5% FPR 0.93 → 0.51 at JPEG 50; composed systems call 2–27% of found AI objects AI at JPEG 50); Figure 3 drawn; Open Images in Table 5b (next row) |
+> | Composed systems (Table 4) | 2026-11-27 (run task3_detection_natural, compose + evaluate_compose 18:08Z UTC): joint AP 0.47–0.55 vs 0.31 without origin information; photographed objects called AI 0.0–0.3%, pasted objects 12–32%; abstention at ≤ 1% risk keeps 97–98% and withholds AI claims; §7.5 robustness and Open Images (Tables 5a, 5b) done |
+> | L3 crop classifier | 2026-11-26/27 (run task3_detection_natural, stages cropcls + evaluate_origin, CPU, from the saved CLIP features): Table 3 rows added (AUROC 0.976 vs real objects; 0.782 vs C3 pastes, 0.881 when pastes are training negatives); C2 sham-box rate 66.7% [56.7, 76.7] (2026-12-01); H4 in Tables 5a, 5b |
+> | H3 and H5 (Stage 2 baseline) | 2026-10-26 (evaluate_origin 09:15Z UTC): §7.4 Table 3 + finding (TruFor region-pooled AUROC 0.907, but 0.532 vs C3 pastes, flags 44% of C2 sham boxes: detects editing, not AI origin), §7.6 forensic and detector controls, §7.7 Table 6 + finding (VLMs: no false-AI claims, 1/90 AI objects called AI), Abstract H3 and H5-baseline clauses. Origin-aware prompt run (2026-12-01): Qwen2.5-VL with evidence calls 3.3% of AI objects AI (grounded 1.1%), the evidence alone 50.0%: negative for H5, the VLM ignores the evidence; false detections in C2 boxes [[TBD]] |
 > | Learned forensics | 2026-10-26: TruFor (L1, authors' code and weights) and UnivFD (L2, CLIP ViT-L/14 + authors' probe; object crops 1.3× resized to 224, a stated deviation from UnivFD's crop-only protocol) implemented and CPU-tested; 2026-10-26 run on all 2,315 images (TruFor 4:16, UnivFD 2:38; weights MD5-checked); origin metrics (H3) not computed yet [[TBD]]. §5 text unchanged (already describes them) |
 > | Task 3 detection | 2026-10-23 (run task3_detection_natural, frozen ledger data/inlayfake_v4, 2,315 images): 4 detectors and 5 hand-crafted forensic methods complete on C0–C4; detector time ≈ 47 min (Grounding DINO 41:45), forensics 5:05. 2026-10-25: H1/H2 evaluated (§7.2 Tables 2c/2d, §7.3 Table 2e; Abstract H1/H2 sentences filled; §6 strata defined). H1: confidence AUROC 0.41–0.45 vs same-class photographed, 0.51–0.57 vs C3 paste. H2: C4 − C2 flip excess on uncovered objects +0.5/+1.0 pp (RT-DETR/Grounding DINO), n.s. for CNNs. Figure 2 (H2 by distance, 2026-10-25: Grounding DINO excess over C2 persists at 1–4 box lengths; Faster R-CNN changes nothing beyond half a box length); TruFor/UnivFD and Stage 2 prompts not yet run |
 > | Natural placement in §4 | 2026-10-21: rewritten for the benchmark version: Qwen3-VL-8B box mode with one merged placement question (Box 1, full prompt), three checks only (15 px / 0.1% measured; elongation ≤ 3× the class's; ≤ 30% of any labelled object or person), one re-ask with the failures, next class, no fallback; no review gate (author), hand audit of every C4 afterwards; self-judge AUROC 0.44/0.50 (dropped). Table 1c replaced by the benchmark's rules. Pilot 44 of 50 (run task2_pilot_natural_qwen_free). Full run configs/insertion_natural_box.yaml not started [[TBD]]. Box 1 (~250 words) may move to the supplementary for the page limit. Earlier Molmo and rule-based versions are in docs/RESEARCH_LOG.md |
-> | Full natural run done | 2026-10-23 (run task2_insertion_natural_box): 427 of 544 photos with a verified AI object (boxes 1/2/3: 350/57/20), 425 complete C0–C4, 76 classes; author review of C2/C3/C4 pending [[TBD]] |
+> | Full natural run done | 2026-10-23 (run task2_insertion_natural_box): 427 of 544 photos with a verified AI object (boxes 1/2/3: 350/57/20), 425 complete C0–C4, 76 classes; author review of C2/C3/C4 done (reported 2026-11-27; number of rejected edits [[TBD]]) |
 > | Natural-placement pilot v3 | 2026-10-20 (run task2_pilot_natural_v3): more spots/classes per photo: 19 of 50 photos (v2 18), same quality (paper/results/task2_pilot_natural_four_way.json) |
 > | Natural-placement pilot v2 | 2026-10-20 (run task2_pilot_natural_v2): with surface rule, larger boxes and box-fill rule: 18 of 50 photos with a verified AI edit, 72% on a fitting surface (random 46%), objects median 1.8% of the image (random 0.8%) (paper/results/task2_pilot_natural_three_way.json; pilot, not yet a paper result) |
 > | Natural-placement pilot | 2026-10-19 (run task2_pilot_natural, 50 photos): VLM-pointed, depth-scaled boxes; 33/50 photos get a natural spot; VLM realism check unusable (off); 28 of 50 photos with a verified natural AI edit; vs random placement on the same photos: on a fitting surface 64% vs 46%, objects smaller (median 0.5% vs 0.8% of the image) (paper/results/task2_pilot_natural_vs_random.json; pilot, not yet a paper result). If adopted, §4 placement text and a new full run follow |
@@ -386,10 +390,10 @@ vanishes at the mask border, so every pixel outside the intended mask is identic
 resave C1.
 
 **Held-out source domain.** To test whether conclusions transfer beyond COCO, we build a small
-test-only set of [[TBD: ~100]] Open Images V7 [Kuznetsova et al. 2020] photographs with conditions C1–C4,
+test-only set of 97 Open Images V7 [Kuznetsova et al. 2020] photographs with conditions C1–C4,
 using the same generator (SDXL). No model, calibrator or threshold is fit
 on this set. Because Open Images boxes are exhaustive only for classes verified at image level, we
-score only verified classes and ignore the rest. We use Open Images rather than Objects365 because
+score only verified classes and ignore the rest. The photographs are drawn, class-balanced, from the validation images that have instance masks for the mapped classes; the validation masks cover bottle, cup (mug, coffee cup), vase, dog, backpack and clock but none of chair, bench, umbrella or potted plant, so the held-out set has six insertable classes instead of the ten of the COCO set (100 photographs after skipping 10 without a usable mask, of which 97 received a planned insertion spot; 152 labelled instances, 21 ignore boxes; 77 photographs have a verified AI object after the insertion rounds). <!-- source: data/openimages build 2026-11-30 (stage openimages); run:task4_openimages, ledger data/inlayfake_oi/ledger.jsonl (C0 97, C1 97, C2/C3/C4 77) --> We use Open Images rather than Objects365 because
 the latter is part of Grounding DINO's pretraining data [Liu et al. 2024].
 
 **Encoding policy.** All images in C1–C4 pass through the same decode → edit → JPEG (q=95, 4:4:4)
@@ -680,6 +684,10 @@ the results file. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T0
 | L2 UnivFD | image-level | 0.598 [0.546, 0.645] | 0.480 [0.445, 0.513] | 11.1% | 64.1% [52.6, 77.2] | 78.9% | 76.7% [67.8, 85.6] |
 | L2 UnivFD | object crop | 0.675 [0.617, 0.731] | 0.334 [0.269, 0.406] | 4.4% | 52.1% [46.1, 58.3] | 92.2% | 94.4% [90.0, 98.9] |
 | L2 UnivFD | instance-conditioned | 0.603 [0.539, 0.667] | 0.394 [0.335, 0.452] | 5.6% | 58.6% [51.2, 65.1] | 87.8% | 88.9% [82.2, 95.6] |
+| L3 crop classifier (negatives: photographed) | object crop | 0.976 [0.959, 0.988] | 0.782 [0.727, 0.838] | 93.3% | 4.1% [3.0, 5.6] | 58.9% | 66.7% [56.7, 76.7] |
+| L3 crop classifier (negatives: photographed + pasted) | object crop | 0.979 [0.959, 0.992] | 0.881 [0.838, 0.923] | 93.3% | 4.2% [2.8, 5.7] | 37.8% | 64.4% [54.4, 74.4] <!-- run:task3_detection_natural, cropcls (edit_box_rows) + evaluate_origin 2026-12-01, file:paper/results/task3_h3_origin.csv --> |
+
+**L3 rows** <!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, evaluate_origin 2026-11-26T16:53:29Z, file:paper/results/task3_h3_origin.csv, task4_crop_cls_model.json -->
 
 **Finding (H3 partly supported).** Scoring each object instead of the image is what makes a
 forensic method useful here: TruFor pooled over the object mask reaches AUROC 0.907 and catches
@@ -691,18 +699,88 @@ The controls change what TruFor's number means. Against real objects pasted into
 it is at chance (0.532 [0.469, 0.594]): it flags 71% of the pasted photographs, and 44% of the
 sham-edit boxes that contain only repainted background. TruFor therefore detects locally
 composited or regenerated regions, not AI-generated objects; its high AUROC comes from the
-photographed objects, which no edit touched. No method separates AI objects from real objects
-composited the same way (AUROC vs pasted 0.31–0.60 across all methods and modes), and UnivFD's object crops rank the pasted
-photographs as *more* likely fake than the AI objects (0.334 [0.269, 0.406]). The end-to-end
-composed systems (Table 4) and the trained crop classifier L3 follow in week 4. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_h3_origin.csv -->
+photographed objects, which no edit touched. None of the untrained methods (F1–F5, L1, L2) separates AI objects from real objects
+composited the same way (AUROC vs pasted 0.31–0.60 across their modes), and UnivFD's object crops rank the pasted
+photographs as *more* likely fake than the AI objects (0.334 [0.269, 0.406]). The trained crop classifier L3
+(frozen CLIP ViT-L/14 features of the object crop and a logistic regression fitted on the train split; C chosen on val, which is
+also where its thresholds are fit) is the only method that separates AI objects from real ones well: AUROC 0.976 [0.959, 0.988]
+(0.979 when the pasted real objects are also negatives in training), 93% of AI objects caught at 5% FPR, 4.1% of real objects
+accused at the 80%-TPR threshold. Against the pasted real objects its AUROC is lower, 0.782 [0.727, 0.838] when it never saw
+a paste in training, so part of what it learned is compositing; once pasted objects are negatives it is 0.881 [0.838, 0.923],
+and it still calls 38% of pasted objects AI at the 80%-TPR threshold. Its training set is small (249 AI objects) and it is fitted on
+SDXL insertions of this benchmark, so the number says nothing yet about other generators or source domains (H4); the
+regularisation chosen was the largest value of the grid (C = 10). It is not specific to AI objects, though: at the same 80%-TPR threshold it flags 66.7% [56.7, 76.7] of the C2 sham boxes (64.4% [54.4, 74.4] with pasted objects as negatives), the repainted background without any object, against 88.9% and 87.8% of the C4 boxes, so a large part of its signal is regenerated pixels, as for the pixel methods (TruFor 44.4%; UnivFD 94.4%). The end-to-end
+composed systems (Table 4) follow in week 4. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_h3_origin.csv -->
+<!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, evaluate_origin 2026-11-26T16:53:29Z, file:paper/results/task3_h3_origin.csv, task4_crop_cls_model.json -->
 
-**Table 4.** End-to-end joint origin-aware AP and calibration of composed systems. [[TBD]]
-**Finding.** [[TBD]]
+**Table 4.** Composed systems: each detector's boxes (score ≥ 0.1, at most 50 per image), an origin score computed on the predicted box (the L3 classifier of §7.4 on the CLIP features of the box crop), Platt calibration fitted on val. Test split, conditions C1–C4 (379 images; 90 photographs). *Joint AP*: mean of the AP for photographed and for AI-inserted objects; a detection ranks by detector score × probability of that origin and is a true positive only if it finds an object of that origin (class, IoU ≥ 0.5), so a correct box with the wrong origin is a false positive; real pasted objects count as photographed. *ECE, Brier, AURC* are computed over the detections with score ≥ 0.5 that find a photographed or AI object (one to one, highest score first; 28–48 pasted, 30–63 AI objects found per detector); the other detections have no origin label. *Coverage*: share of those detections that are kept when the system abstains below the confidence threshold chosen on val for at most 1% selective risk; *AI called AI*: share of the AI objects found that are called AI, with and without abstention; the last two columns are the shares of found photographed and of found pasted real objects called AI (no abstention). *No origin information*: every detection gets the same probability (the share of AI objects among val detections), so only the detector ranks. Bootstrap CIs over photographs (200 resamples for the joint AP, 1,000 for the rest; only the joint AP CI is shown, the others are in the results file). <!-- run:task3_detection_natural, compose (CLIP features at the detectors' boxes), evaluate_compose 2026-11-26T18:08:08Z, file:paper/results/task4_composed.csv, task4_composed_risk_coverage.csv -->
+
+| Detector | Origin scorer | AP photographed | AP AI | Joint AP [95% CI] | ECE | Brier | AURC | Coverage at ≤1% risk | AI called AI (all / after abstention) | Photographed called AI | Pasted called AI |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Faster R-CNN | L3 (negatives: photographed) | 0.478 | 0.529 | 0.503 [0.435, 0.522] | 0.014 | 0.015 | 0.0007 | 96.8% | 61.9% / 33.3% | 0.0% | 25.0% |
+| Faster R-CNN | L3 (negatives: photographed + pasted) | 0.472 | 0.560 | 0.516 [0.448, 0.539] | 0.011 | 0.011 | 0.0005 | 97.2% | 74.6% / 49.2% | 0.1% | 14.6% |
+| Faster R-CNN | no origin information | 0.483 | 0.148 | 0.315 [0.263, 0.332] | – | – | – | – | – | – | – |
+| YOLO11-m | L3 (negatives: photographed) | 0.503 | 0.442 | 0.472 [0.397, 0.506] | 0.012 | 0.013 | 0.0006 | 96.5% | 75.0% / 47.5% | 0.2% | 31.7% |
+| YOLO11-m | L3 (negatives: photographed + pasted) | 0.503 | 0.488 | 0.496 [0.431, 0.529] | 0.012 | 0.011 | 0.0004 | 98.2% | 80.0% / 72.5% | 0.3% | 12.2% |
+| YOLO11-m | no origin information | 0.503 | 0.112 | 0.307 [0.254, 0.320] | – | – | – | – | – | – | – |
+| RT-DETR | L3 (negatives: photographed) | 0.507 | 0.525 | 0.516 [0.461, 0.550] | 0.009 | 0.015 | 0.0009 | 97.8% | 59.6% / 36.5% | 0.1% | 28.6% |
+| RT-DETR | L3 (negatives: photographed + pasted) | 0.511 | 0.526 | 0.518 [0.453, 0.548] | 0.009 | 0.013 | 0.0009 | 97.9% | 69.2% / 50.0% | 0.2% | 14.3% |
+| RT-DETR | no origin information | 0.504 | 0.113 | 0.308 [0.270, 0.330] | – | – | – | – | – | – | – |
+| Grounding DINO | L3 (negatives: photographed) | 0.513 | 0.549 | 0.531 [0.463, 0.559] | 0.014 | 0.011 | 0.0004 | 96.7% | 76.7% / 23.3% | 0.1% | 28.6% |
+| Grounding DINO | L3 (negatives: photographed + pasted) | 0.514 | 0.583 | 0.548 [0.482, 0.575] | 0.015 | 0.009 | 0.0003 | 97.8% | 90.0% / 60.0% | 0.3% | 25.0% |
+| Grounding DINO | no origin information | 0.517 | 0.119 | 0.318 [0.266, 0.322] | – | – | – | – | – | – | – |
+
+**Finding (composition works, but the pasted-object control remains).** Adding the origin score to a detector raises the joint AP from 0.31 to 0.47–0.55 on every detector, almost entirely through the AI half (AP for AI objects 0.11–0.15 → 0.44–0.58), because the detector alone carries no origin information. Detector choice matters little: with the L3 trained on photographed negatives the joint AP is 0.503 [0.435, 0.522] (Faster R-CNN), 0.472 (YOLO11-m), 0.516 (RT-DETR) and 0.531 (Grounding DINO), the intervals overlapping. Training L3 with the pasted objects as negatives gives the highest values (0.496–0.548) but the gain over the other L3 is smaller than the intervals. Among the detections that find an object, the calibrated probabilities are well calibrated (ECE 0.009–0.015, Brier 0.009–0.015) and the photographed objects are almost never called AI (0.0–0.3%), while 60–90% of the AI objects found are called AI. The same systems call 12–32% of the real objects pasted into the same boxes AI (12–15% with pasted objects in training for three of four detectors, 25% for Grounding DINO; 28–48 pasted objects per detector), so the end-to-end systems inherit the weakness found with oracle boxes (§7.4): they separate AI objects from photographs far better than from composited real objects. Abstaining below the val confidence threshold for ≤ 1% risk keeps 97–98% of the detections and lowers the AI objects called AI to 23–72%, i.e. abstention mainly withholds AI claims. The 1% target was chosen after the 5% target of the first run turned out to be non-binding (full-coverage risk was already 1–2% on val); it is a protocol parameter, not a result, and it was not tuned on test numbers beyond that observation. Limits: the AI objects found are the ones the detectors find (30–63 of 90 per detector), so these numbers are conditional on detection; origin scoring uses the detector's predicted box, not a mask; one generator and one source domain (H4 is in §7.5). <!-- run:task3_detection_natural, compose (CLIP features at the detectors' boxes), evaluate_compose 2026-11-26T18:08:08Z, file:paper/results/task4_composed.csv, task4_composed_risk_coverage.csv -->
 
 ### 7.5 Generalisation and robustness (H4)
-**Table 5.** Held-out source domain: COCO test split vs Open Images (SDXL insertions in both). [[TBD]]
-**Figure 3.** AUROC under JPEG 95/75/50, 0.5× resize, blur, screenshot. [[TBD]]
-**Finding.** [[TBD]]
+**Table 5b.** Held-out source domain (H4, second axis): COCO test split, restricted to the same six classes, vs 97 Open Images photographs (77 with a verified SDXL edit). Nothing is fitted on Open Images: score directions, thresholds, L3 weights, Platt calibration and abstention threshold all come from the COCO val split. Brackets are 95% bootstrap intervals over source photographs. On the COCO side only 10 AI objects fall in these classes, so its intervals are wide.
+
+| | COCO test (six classes) | Open Images |
+|---|---|---|
+| Photographs with C1 / verified AI objects (C4) | 109 / 10 | 97 / 77 |
+| L3 AUROC (photographed negatives) | 0.967 [0.892, 0.999] | 0.892 [0.853, 0.924] |
+| L3 AUROC (pasted objects also negatives) | 0.972 [0.895, 1.000] | 0.903 [0.865, 0.937] |
+| L3 AUROC vs C3 pasted objects (photographed / pasted negatives) | 0.81 / 0.89 | 0.70 / 0.81 |
+| L3 TPR at the val 5% FPR threshold | 0.90 | 0.87 |
+| L3 false accusation of real objects (val 80%-TPR threshold) | 5.0% [1.0, 11.7] | 16.5% [11.5, 22.7] |
+| TruFor region-mean AUROC | 0.948 [0.869, 0.992] | 0.881 [0.843, 0.909] |
+| TruFor false accusation (same threshold rule) | 8.0% [2.7, 17.7] | 19.0% [15.5, 23.2] |
+| UnivFD crop AUROC | 0.739 [0.557, 0.891] | 0.751 [0.698, 0.802] |
+| JPEG-bag region-mean AUROC | 0.587 [0.306, 0.852] | 0.817 [0.765, 0.867] |
+| AP on original objects (C1): Faster R-CNN / YOLO11-m / RT-DETR / Grounding DINO | 0.458 / 0.485 / 0.465 / 0.486 | 0.675 / 0.677 / 0.853 / 0.816 |
+| AP on AI objects (C4), same order | 0.538 / 0.414 / 0.486 / 0.273 | 0.699 / 0.573 / 0.713 / 0.663 |
+| Composed (detector + L3 on its boxes): AI objects found and called AI, four detectors | 3–7 matched AI objects, not informative | 54–67% (n = 33–59 matched) |
+| Composed: photographed objects called AI | 0.0% | 0.0–1.2% |
+| Composed: abstention coverage (risk target 1% on val) | 95–99% | 87–93% |
+
+<!-- run:task4_openimages (detect, forensics, compose on data/inlayfake_oi; COCO side run:task3_detection_natural), evaluate_ood 2026-11-30T16:17:06Z, files:paper/results/task4_ood_detectors.csv, task4_ood_origin.csv, task4_ood_composed.csv -->
+
+**Finding (the methods transfer, the decision thresholds only partly).** The learned per-object scores keep their ordering on photographs from a different source dataset: the L3 crop classifier separates 77 AI objects from real ones with AUROC 0.89–0.90 [0.85, 0.94] (0.97 on COCO), TruFor with 0.88, UnivFD stays near 0.75 as on COCO. The point estimates fall for L3 and TruFor, but the COCO intervals (10 AI objects) overlap the Open Images ones, so we do not claim a significant drop. What does change is the operating point: the L3 threshold chosen on COCO val for 80% detection falsely accuses 16.5% [11.5, 22.7] of real Open Images objects against 5.0% on COCO, and TruFor 19.0% against 8.0%, although the true-positive rate at the 5% FPR threshold is held (0.87 vs 0.90). This repeats the post-processing result (Table 5a): ranking survives, thresholds do not. In the composed system the calibrated decision rarely accuses photographed objects (0.0–1.2%) and finds 54–67% of the AI objects the detectors localise, but the COCO counterpart has only 3–7 such objects, so we cannot say whether this rate moved. The one hand-crafted score that rises, the JPEG-bag statistic (0.587 to 0.817), also has a 77% false-accusation rate; we have no test of why, and Open Images photographs have a different JPEG history before the benchmark's q=95 re-encode, so a source-format shortcut is a candidate explanation that we did not check. Detector AP is higher on Open Images for every detector (e.g. RT-DETR 0.853 vs 0.465 on originals), which reflects the six-class label set and the verified-class scoring rule, not an easier detector task; and the AP gap between original and AI-inserted objects is mixed in sign across detectors on both domains, so we draw no conclusion about detector robustness from it. Limitations: six insertable classes (no masks in Open Images validation for the others), a single generator, class mix and photograph resolution differ from COCO, no label audit for these photographs, and 20 of 97 photographs received no verified edit (excluded from C2–C4).
+**Table 5a.** Post-processing robustness (H4, first axis). The 109 test photographs' C1–C4 images (2,274 derived images in all) were re-encoded after the benchmark encoding: JPEG at quality 95/75/50, both sides ×0.5, Gaussian blur σ = 1 px, and a "screenshot" (×0.8, PNG). Labels and boxes are those of the source image (boxes scaled). Everything fitted on the clean val split (score directions, thresholds, L3 weights, Platt calibration, abstention threshold) is applied unchanged. AUROC: AI-inserted (C4) vs photographed objects on oracle boxes; TPR at the val 5%-FPR threshold; detector AP on the AI-inserted objects (C4); joint AP and AI-called-AI for two composed systems (detector + L3; found AI objects only). Bootstrap CIs over photographs are in the results files.
+
+| | clean | JPEG 95 | JPEG 75 | JPEG 50 | resize ×0.5 | blur σ=1 | screenshot |
+|---|---|---|---|---|---|---|---|
+| L3 (photographed negatives) AUROC | 0.976 | 0.975 | 0.949 | 0.908 | 0.891 | 0.909 | 0.961 |
+| L3 (pasted as negatives) AUROC | 0.979 | 0.978 | 0.949 | 0.896 | 0.891 | 0.900 | 0.963 |
+| TruFor region-mean AUROC | 0.907 | 0.907 | 0.807 | 0.763 | 0.608 | 0.641 | 0.808 |
+| UnivFD crop AUROC | 0.675 | 0.674 | 0.605 | 0.591 | 0.606 | 0.677 | 0.653 |
+| L3 TPR at val 5% FPR | 0.933 | 0.922 | 0.767 | 0.511 | 0.800 | 0.667 | 0.967 |
+| AP on AI objects: Faster R-CNN | 0.512 | 0.518 | 0.475 | 0.458 | 0.383 | 0.396 | 0.486 |
+| AP on AI objects: YOLO11-m | 0.516 | 0.517 | 0.465 | 0.439 | 0.412 | 0.418 | 0.476 |
+| AP on AI objects: RT-DETR | 0.514 | 0.517 | 0.461 | 0.453 | 0.450 | 0.476 | 0.503 |
+| AP on AI objects: Grounding DINO | 0.494 | 0.489 | 0.469 | 0.449 | 0.372 | 0.430 | 0.485 |
+| Joint AP: Faster R-CNN + L3 | 0.503 | 0.501 | 0.453 | 0.411 | 0.371 | 0.396 | 0.462 |
+| Joint AP: Grounding DINO + L3 (pasted neg.) | 0.548 | 0.542 | 0.463 | 0.435 | 0.391 | 0.415 | 0.479 |
+| AI called AI: Faster R-CNN + L3 | 0.619 | 0.603 | 0.217 | 0.103 | 0.327 | 0.078 | 0.610 |
+| AI called AI: Grounding DINO + L3 (pasted neg.) | 0.900 | 0.900 | 0.360 | 0.273 | 0.632 | 0.240 | 0.962 |
+
+<!-- run:task4_robustness (detect, forensics, compose on data/inlayfake_v4_post; clean side run:task3_detection_natural), evaluate_robustness 2026-11-26T22:40:50Z, file:paper/results/task4_robust_detectors.csv, task4_robust_origin.csv, task4_robust_composed.csv -->
+
+![Figure 3](figures/fig3_perturbation.png)
+
+**Figure 3.** Per-object origin scores after re-encoding the test images (Table 5a). Left: AUROC of AI against real objects with 95% bootstrap intervals over source photographs. Right: share of AI objects caught at the threshold fixed on the clean val split for 5% false positives (never refitted per perturbation). The L3 ranking stays at 0.89–0.98, but its detection rate falls to 0.51 at JPEG 50; TruFor loses both ranking and detection rate under resizing. <!-- run:task4_robustness, evaluate_robustness 2026-11-26T22:40:50Z, file:paper/results/task4_robust_origin.csv, script:scripts/figure_perturbation.py -->
+
+**Finding (the ranking mostly survives, the decision threshold does not).** JPEG 95 changes nothing (all values within 0.01 of the clean ones, as expected for a near-lossless re-save), which also checks the derived pipeline. Harsher processing lowers the per-object AUROC of the learned scores moderately (L3 0.976 → 0.891–0.961 with intervals that do not reach the clean value for JPEG 50, resize and blur) and TruFor's much more (0.907 → 0.608 at ×0.5 resize, 0.641 at blur, 0.763 at JPEG 50), while UnivFD stays near its already low 0.59–0.68. The hand-crafted methods do not move, because they are already at 0.45–0.65 on the clean images (Table 3 and the results file). The threshold fitted on clean val is what breaks: at the 5%-FPR threshold the L3's TPR falls from 0.933 to 0.511 (JPEG 50) and 0.667 (blur), the composed systems call only 2–27% of the found AI objects AI under JPEG 50 and 8–24% under blur instead of 60–90% (four detectors, both L3 variants), and the share of pasted real objects called AI falls with it (25% → 3% for Faster R-CNN at JPEG 50), i.e. the scores shift down uniformly and the system becomes silent, not more discriminating. Resizing and the screenshot shift the other way for the false accusations of photographed objects at the 5%-FPR threshold (L3: 4.1% clean, 10.4% ×0.5, 10.2% screenshot, 1.3% JPEG 50) and of pasted objects (up to 47% for YOLO at the screenshot). ECE stays at 0.007–0.048 across variants, but this is dominated by the many photographed detections and does not reveal the collapse in AI recall, so it should not be read as robustness. Detectors lose AP on AI-inserted objects more than on the original objects at ×0.5 resize and blur (Faster R-CNN 0.512 → 0.383 vs 0.530 → 0.485; Grounding DINO 0.494 → 0.372 vs 0.538 → 0.491; point estimates, difference not tested). Limits: the perturbations are applied to the benchmark JPEGs (double compression), L3 was not trained with augmentation (the obvious remedy, not tried), C2 sham boxes are not part of the derived set, and the Open Images source-domain part of H4 is not done yet. <!-- run:task4_robustness (detect, forensics, compose on data/inlayfake_v4_post; clean side run:task3_detection_natural), evaluate_robustness 2026-11-26T22:40:50Z, file:paper/results/task4_robust_detectors.csv, task4_robust_origin.csv, task4_robust_composed.csv -->
 
 ### 7.6 Controls: what are the detectors actually responding to?
 For each forensic method, the origin score on C4 objects against the edited-background flag rate
@@ -722,8 +800,12 @@ paste) and C4 (AI insertion), 270 images. *Plain*: the model finds the objects a
 one's origin; *grounded*: it is given the boxes of a frozen detector (Faster R-CNN, score ≥ 0.5,
 at most 12) and states the origin of each. A claim is matched to a ground-truth object at IoU ≥
 0.5 (class-agnostic). Florence-2 does not follow instructions: its region descriptions count as an
-AI claim only if they use an AI or editing word. The origin-aware setting (boxes plus forensic
-evidence) needs the week-4 origin scores: [[TBD]]. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
+AI claim only if they use an AI or editing word. *Origin-aware*: the grounded setting plus, for each box, the calibrated probability from the L3
+crop classifier of the composed system (Faster R-CNN boxes, L3 trained with pasted objects as
+negatives, Platt calibration fitted on val only); the prompt calls the estimates imperfect. Qwen2.5-VL
+only, because Florence-2 cannot follow the instruction. *Evidence only* is the reference without a
+model: a box is called AI if its calibrated probability is ≥ 0.5, so the origin-aware VLM has to beat
+it to add anything. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
 
 | Model | Prompt | Real objects called AI (C1) | AI objects called AI | AI objects called photographed | AI objects: unknown | AI objects: no statement or not mentioned | Pasted real objects called AI | C1 images with any AI claim |
 |---|---|---|---|---|---|---|---|---|
@@ -731,6 +813,8 @@ evidence) needs the week-4 origin scores: [[TBD]]. <!-- run:task3_detection_natu
 | Florence-2-large | grounded | 0.0% (n=567) | 0.0% (n=90) | 0.0% | 0.0% | 100.0% | 0.0% (n=90) | 0.0% |
 | Qwen2.5-VL-3B (4-bit) | plain | 0.0% (n=567) | 0.0% (n=90) | 12.2% | 8.9% | 78.9% | 0.0% (n=90) | 0.0% |
 | Qwen2.5-VL-3B (4-bit) | grounded | 0.0% (n=567) | 1.1% (n=90) | 55.6% | 4.4% | 38.9% | 1.1% (n=90) | 0.0% |
+| Qwen2.5-VL-3B (4-bit) | origin-aware | 0.2% (n=567) | 3.3% [0.0, 7.8] (n=90) | 60.0% | 5.6% | 31.1% | 3.3% [0.0, 7.8] (n=90) | 2.2% <!-- run:task3_detection_natural, vlm (qwen25vl origin_aware, 2026-12-01) + evaluate_origin, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv --> |
+| Evidence only (no model, L3 p ≥ 0.5) | origin-aware | 0.0% (n=567) | 50.0% [40.0, 60.0] (n=90) | 18.9% | 0.0% | 31.1% | 8.9% [3.3, 15.6] (n=90) | 0.0% <!-- run:task3_detection_natural, vlm (evidence_only) + evaluate_origin 2026-12-01, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv --> |
 
 **Finding (baseline for H5).** Neither VLM makes false AI accusations: no photographed object in
 any condition and no unedited image received an AI claim. But neither recognises AI objects
@@ -739,7 +823,9 @@ of 90 pasted objects); asked directly without boxes it mentions only a fifth of 
 calls none of them AI; given detector boxes it answers for more objects and calls 56% of the AI
 objects photographed. Grounding by boxes thus raises coverage and with it the false-real claims,
 without any gain in detecting AI objects. Whether forensic evidence in the prompt changes this
-(H5 proper) is tested with the origin-aware setting in week 4. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
+(H5 proper) is tested with the origin-aware setting: the CPU reference that answers from the evidence alone
+calls 50.0% [40.0, 60.0] of the 90 AI objects AI, with no false accusation of the 567 unedited real objects
+and 8.9% of pasted objects (the 31% not mentioned are objects Faster R-CNN did not find at score 0.5). Qwen2.5-VL given the same evidence does not use it: it calls 3.3% [0.0, 7.8] of the AI objects AI and 60.0% photographed (grounded without evidence: 1.1% and 55.6%), calls 0.2% of the real objects and 3.3% of the pasted ones AI, and 2.2% of the unedited images carry any AI claim. The model answers `photographed` for 1,562 boxes, `unknown` for 163 and `ai` for 23 of the 1,748 it answers about, although for half of the AI objects the estimate in the prompt is at or above 0.5. We therefore find no support for H5 in the form tested: putting forensic evidence into the prompt of a 3B VLM does not reduce its false origin claims (the false-real rate on AI objects stays at 56–60%), and the claims are far worse than the evidence alone. Limitations: one small VLM (4-bit), one prompt wording, one evidence source; larger models or a prompt that states the calibration (e.g. that 0.5 is the decision point) were not tried. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
 
 ---
 
