@@ -33,6 +33,10 @@ these classes), TruFor 0.880 vs 0.947, UnivFD 0.751 vs 0.738. The COCO-val thres
 16.4% of real objects vs 5.0% on COCO. Methods transfer, thresholds do not. One hand-crafted score rises
 unexplained (source-format shortcut untested).
 
+Origin-aware VLM prompts (H5): written; CPU reference that answers from the L3 evidence alone calls 50.0%
+[40.0, 60.0] of the 90 AI objects AI, 0.0% of 567 real and 8.9% of pasted objects (run
+task3_detection_natural). The Qwen2.5-VL row needs the GPU: [[TBD]].
+
 ## Next
 
-Origin-aware VLM prompts and caption evaluation (H5, GPU); Figure 3.
+Run the Qwen2.5-VL origin-aware setting on the GPU (H5); Figure 3.
