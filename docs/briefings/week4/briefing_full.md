@@ -101,9 +101,24 @@ drop is not shown to be significant (intervals overlap). The JPEG-bag score rise
 Open Images (label set), no conclusion on detector robustness. Limits: six classes, one generator, no
 label audit.
 
+### Origin-aware VLM prompts (H5), partly done
+
+Prompt, evidence code and a CPU reference are written; the Qwen2.5-VL run needs the GPU
+(about 270 images; the earlier grounded run took 4.3 s per image, 19 min in all, from the `seconds` field of qwen25vl__grounded.jsonl; the longer prompt adds a little).
+Evidence = the L3 crop classifier's calibrated probability for each detector box (Platt fitted on val
+only); Florence-2 cannot follow the instruction and stays on plain and grounded.
+
+| Item (test, 90 photographs; run task3_detection_natural) | Value |
+|---|---|
+| Evidence only (no model, p >= 0.5): AI objects called AI | 50.0% [40.0, 60.0]; 18.9% called photographed; 31.1% not found <!-- file:paper/results/task3_vlm_objects.csv --> |
+| Evidence only: unedited real objects / pasted objects called AI | 0.0% (n=567) / 8.9% [3.3, 15.6] (n=90) <!-- same --> |
+| Qwen2.5-VL with evidence | [[TBD: GPU run]] |
+
+The reference is what the VLM must reach or exceed to show that it adds anything over the raw evidence.
+
 ## Next steps
 
-1. Origin-aware VLM prompts and caption evaluation (H5, GPU); Figure 3; L3 sham-box rate.
+1. GPU: `python -m inlayfake vlm --config configs/task4_vlm.yaml`, then `python scripts/evaluate_origin.py configs/task4_vlm.yaml` (H5); Figure 3; L3 sham-box rate.
 
 ## To discuss
 

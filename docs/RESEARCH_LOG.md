@@ -2302,3 +2302,19 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   post-processing axis). Limits: six classes, one generator, no label audit, class mix differs.
 - **Records:** `paper/results/task4_ood_*.csv`, PAPER Table 5b + finding, Status box, week-4 briefing.
 - **Next:** origin-aware VLM prompts + caption evaluation (H5, GPU); Figure 3; L3 sham-box rate.
+
+## 2026-12-01: origin-aware VLM setting written; CPU evidence-only reference run (H5)
+
+- **Code:** `vlm/evidence.py` (Platt calibration of the L3 score on val, `p_ai` attached to the
+  grounding boxes), `origin_aware` prompt in `configs/default.yaml`, `QwenVL25.origin_aware`, an
+  `EvidenceOnly` reference model (no GPU), per-model `settings` in the `vlm` stage, `configs/task4_vlm.yaml`.
+  Florence-2 stays on plain and grounded only: it cannot follow the instruction (deviation from the PRD's
+  three settings for both models). Model input = final image + detector boxes + L3 probabilities of those
+  boxes (golden rule 3 holds). Tests: 2 new in `tests/test_vlm.py`.
+- **Run (CPU, run task3_detection_natural, 270 images, 5 s):** evidence-only calls 50.0% [40.0, 60.0] of
+  the 90 AI objects AI (18.9% photographed, 31.1% not found at detector score 0.5), 0.0% of 567 unedited
+  real objects, 8.9% [3.3, 15.6] of 90 pasted objects; 54% of C4 images and 9% of C3 images carry an AI claim,
+  0% of C1. `evaluate_origin.py` re-run (tables for the other settings unchanged).
+- **Not done:** the Qwen2.5-VL origin-aware row (GPU). Command in the paper's Table 6 caption and the
+  briefing. H5 stays open until that row exists.
+- **Next:** run Qwen2.5-VL origin_aware on the laptop, then `evaluate_origin.py`; fill the `[[TBD]]` row.

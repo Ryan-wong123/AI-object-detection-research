@@ -129,3 +129,31 @@ def test_claim_rates():
         )
         == 1.0
     )
+
+
+def test_origin_aware_prompt_lines_and_evidence():
+    from inlayfake.vlm.evidence import attach_evidence
+
+    boxes = [{"id": 1, "category": "cup", "bbox": [10.0, 20.0, 30.0, 40.0], "score": 0.9}]
+    scored = [
+        {"category": "dog", "bbox": [10.0, 20.0, 30.0, 40.0], "z": 9.0},  # other class: ignored
+        {"category": "cup", "bbox": [10.04, 19.97, 30.0, 40.0], "z": 0.0},
+    ]
+    out = attach_evidence(boxes, scored, 2.0, 0.0)  # sigmoid(0) = 0.5
+    assert out[0]["p_ai"] == 0.5 and "p_ai" not in boxes[0]
+    assert boxes_prompt_lines(out).endswith("forensic AI probability 0.50")
+    assert "forensic" not in boxes_prompt_lines(boxes)
+    with pytest.raises(ValueError):
+        attach_evidence([{"id": 2, "category": "cup", "bbox": [1, 1, 5, 5]}], scored, 1.0, 0.0)
+
+
+def test_evidence_only_reference():
+    from inlayfake.vlm.models import EvidenceOnly
+
+    boxes = [
+        {"id": 1, "category": "cup", "bbox": [0, 0, 10, 10], "p_ai": 0.7},
+        {"id": 2, "category": "cup", "bbox": [20, 0, 10, 10], "p_ai": 0.49},
+    ]
+    claims = EvidenceOnly().origin_aware(None, boxes)["claims"]
+    assert [c["origin"] for c in claims] == ["ai", "photographed"]
+    assert [c["box_id"] for c in claims] == [1, 2]

@@ -9,7 +9,7 @@
 > | Robustness, post-processing (Table 5a, §7.5) | 2026-11-27 (run task4_robustness: postproc, detect, forensics, compose; evaluate_robustness 22:40Z UTC, clean side run task3_detection_natural): L3 AUROC 0.976 → 0.89–0.96, TruFor 0.907 → 0.61–0.81; thresholds fitted on clean val break (L3 TPR at 5% FPR 0.93 → 0.51 at JPEG 50; composed systems call 2–27% of found AI objects AI at JPEG 50); Figure 3 not drawn; Open Images in Table 5b (next row) |
 > | Composed systems (Table 4) | 2026-11-27 (run task3_detection_natural, compose + evaluate_compose 18:08Z UTC): joint AP 0.47–0.55 vs 0.31 without origin information; photographed objects called AI 0.0–0.3%, pasted objects 12–32%; abstention at ≤ 1% risk keeps 97–98% and withholds AI claims; §7.5 robustness and Open Images (Tables 5a, 5b) done |
 > | L3 crop classifier | 2026-11-26/27 (run task3_detection_natural, stages cropcls + evaluate_origin, CPU, from the saved CLIP features): Table 3 rows added (AUROC 0.976 vs real objects; 0.782 vs C3 pastes, 0.881 when pastes are training negatives); C2 sham-box rate [[TBD]]; no result yet for H4 |
-> | H3 and H5 (Stage 2 baseline) | 2026-10-26 (evaluate_origin 09:15Z UTC): §7.4 Table 3 + finding (TruFor region-pooled AUROC 0.907, but 0.532 vs C3 pastes, flags 44% of C2 sham boxes: detects editing, not AI origin), §7.6 forensic and detector controls, §7.7 Table 6 + finding (VLMs: no false-AI claims, 1/90 AI objects called AI), Abstract H3 and H5-baseline clauses. Waiting: Table 4 (composed systems), L3, origin-aware prompts, false detections in C2 boxes [[TBD]] |
+> | H3 and H5 (Stage 2 baseline) | 2026-10-26 (evaluate_origin 09:15Z UTC): §7.4 Table 3 + finding (TruFor region-pooled AUROC 0.907, but 0.532 vs C3 pastes, flags 44% of C2 sham boxes: detects editing, not AI origin), §7.6 forensic and detector controls, §7.7 Table 6 + finding (VLMs: no false-AI claims, 1/90 AI objects called AI), Abstract H3 and H5-baseline clauses. Origin-aware prompt written, CPU reference run (2026-12-01: evidence-only calls 50.0% of AI objects AI, 0.0% of real, 8.9% of pasted); Qwen2.5-VL origin-aware row waits for the GPU run [[TBD]]; false detections in C2 boxes [[TBD]] |
 > | Learned forensics | 2026-10-26: TruFor (L1, authors' code and weights) and UnivFD (L2, CLIP ViT-L/14 + authors' probe; object crops 1.3× resized to 224, a stated deviation from UnivFD's crop-only protocol) implemented and CPU-tested; 2026-10-26 run on all 2,315 images (TruFor 4:16, UnivFD 2:38; weights MD5-checked); origin metrics (H3) not computed yet [[TBD]]. §5 text unchanged (already describes them) |
 > | Task 3 detection | 2026-10-23 (run task3_detection_natural, frozen ledger data/inlayfake_v4, 2,315 images): 4 detectors and 5 hand-crafted forensic methods complete on C0–C4; detector time ≈ 47 min (Grounding DINO 41:45), forensics 5:05. 2026-10-25: H1/H2 evaluated (§7.2 Tables 2c/2d, §7.3 Table 2e; Abstract H1/H2 sentences filled; §6 strata defined). H1: confidence AUROC 0.41–0.45 vs same-class photographed, 0.51–0.57 vs C3 paste. H2: C4 − C2 flip excess on uncovered objects +0.5/+1.0 pp (RT-DETR/Grounding DINO), n.s. for CNNs. Figure 2 (H2 by distance, 2026-10-25: Grounding DINO excess over C2 persists at 1–4 box lengths; Faster R-CNN changes nothing beyond half a box length); TruFor/UnivFD and Stage 2 prompts not yet run |
 > | Natural placement in §4 | 2026-10-21: rewritten for the benchmark version: Qwen3-VL-8B box mode with one merged placement question (Box 1, full prompt), three checks only (15 px / 0.1% measured; elongation ≤ 3× the class's; ≤ 30% of any labelled object or person), one re-ask with the failures, next class, no fallback; no review gate (author), hand audit of every C4 afterwards; self-judge AUROC 0.44/0.50 (dropped). Table 1c replaced by the benchmark's rules. Pilot 44 of 50 (run task2_pilot_natural_qwen_free). Full run configs/insertion_natural_box.yaml not started [[TBD]]. Box 1 (~250 words) may move to the supplementary for the page limit. Earlier Molmo and rule-based versions are in docs/RESEARCH_LOG.md |
@@ -798,8 +798,12 @@ paste) and C4 (AI insertion), 270 images. *Plain*: the model finds the objects a
 one's origin; *grounded*: it is given the boxes of a frozen detector (Faster R-CNN, score ≥ 0.5,
 at most 12) and states the origin of each. A claim is matched to a ground-truth object at IoU ≥
 0.5 (class-agnostic). Florence-2 does not follow instructions: its region descriptions count as an
-AI claim only if they use an AI or editing word. The origin-aware setting (boxes plus forensic
-evidence) needs the week-4 origin scores: [[TBD]]. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
+AI claim only if they use an AI or editing word. *Origin-aware*: the grounded setting plus, for each box, the calibrated probability from the L3
+crop classifier of the composed system (Faster R-CNN boxes, L3 trained with pasted objects as
+negatives, Platt calibration fitted on val only); the prompt calls the estimates imperfect. Qwen2.5-VL
+only, because Florence-2 cannot follow the instruction. *Evidence only* is the reference without a
+model: a box is called AI if its calibrated probability is ≥ 0.5, so the origin-aware VLM has to beat
+it to add anything. The Qwen2.5-VL origin-aware row is [[TBD: GPU run `python -m inlayfake vlm --config configs/task4_vlm.yaml`]]. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
 
 | Model | Prompt | Real objects called AI (C1) | AI objects called AI | AI objects called photographed | AI objects: unknown | AI objects: no statement or not mentioned | Pasted real objects called AI | C1 images with any AI claim |
 |---|---|---|---|---|---|---|---|---|
@@ -807,6 +811,8 @@ evidence) needs the week-4 origin scores: [[TBD]]. <!-- run:task3_detection_natu
 | Florence-2-large | grounded | 0.0% (n=567) | 0.0% (n=90) | 0.0% | 0.0% | 100.0% | 0.0% (n=90) | 0.0% |
 | Qwen2.5-VL-3B (4-bit) | plain | 0.0% (n=567) | 0.0% (n=90) | 12.2% | 8.9% | 78.9% | 0.0% (n=90) | 0.0% |
 | Qwen2.5-VL-3B (4-bit) | grounded | 0.0% (n=567) | 1.1% (n=90) | 55.6% | 4.4% | 38.9% | 1.1% (n=90) | 0.0% |
+| Qwen2.5-VL-3B (4-bit) | origin-aware | [[TBD]] | [[TBD]] | [[TBD]] | [[TBD]] | [[TBD]] | [[TBD]] | [[TBD]] |
+| Evidence only (no model, L3 p ≥ 0.5) | origin-aware | 0.0% (n=567) | 50.0% [40.0, 60.0] (n=90) | 18.9% | 0.0% | 31.1% | 8.9% [3.3, 15.6] (n=90) | 0.0% <!-- run:task3_detection_natural, vlm (evidence_only) + evaluate_origin 2026-12-01, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv --> |
 
 **Finding (baseline for H5).** Neither VLM makes false AI accusations: no photographed object in
 any condition and no unedited image received an AI claim. But neither recognises AI objects
@@ -815,7 +821,9 @@ of 90 pasted objects); asked directly without boxes it mentions only a fifth of 
 calls none of them AI; given detector boxes it answers for more objects and calls 56% of the AI
 objects photographed. Grounding by boxes thus raises coverage and with it the false-real claims,
 without any gain in detecting AI objects. Whether forensic evidence in the prompt changes this
-(H5 proper) is tested with the origin-aware setting in week 4. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
+(H5 proper) is tested with the origin-aware setting: the CPU reference that answers from the evidence alone
+calls 50.0% [40.0, 60.0] of the 90 AI objects AI, with no false accusation of the 567 unedited real objects
+and 8.9% of pasted objects (the 31% not mentioned are objects Faster R-CNN did not find at score 0.5), which is the level the VLM has to reach or exceed; Qwen2.5-VL with evidence [[TBD: GPU run]]. <!-- run:task3_detection_natural, evaluate_origin 2026-10-26T09:15:39Z, file:paper/results/task3_vlm_objects.csv, task3_vlm_images.csv -->
 
 ---
 

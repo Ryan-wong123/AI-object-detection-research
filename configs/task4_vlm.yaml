@@ -1,0 +1,12 @@
+# Task 4, H5: origin-aware VLM prompts on the benchmark's 90 test photographs (270 images).
+# The outputs go into the SAME run as the plain and grounded settings (runs/task3_detection_natural/
+# vlm/), because the boxes, the L3 weights and the compose features all live there.
+#
+#   python -m inlayfake vlm --config configs/task4_vlm.yaml        # GPU: Qwen2.5-VL origin_aware
+#   python scripts/evaluate_origin.py configs/task4_vlm.yaml       # CPU: caption tables
+#
+# Resumable: finished (model, setting) files are skipped, so plain and grounded are not repeated.
+# evidence_only needs no GPU: it calls a box AI if the calibrated L3 probability is >= 0.5.
+inherit: task3_detection_natural.yaml
+vlm:
+  run_models: [evidence_only, qwen25vl]
