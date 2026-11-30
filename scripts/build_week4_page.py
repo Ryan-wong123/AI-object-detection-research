@@ -14,6 +14,9 @@ import html
 import shutil
 from pathlib import Path
 
+from build_week4_gallery import CSS as GALLERY_CSS
+from build_week4_gallery import build as build_gallery
+
 from inlayfake.site import SITE_CSS
 
 RES = Path("paper/results")
@@ -227,17 +230,34 @@ def vlm_section() -> str:
     )
 
 
+def gallery_section() -> str:
+    return (
+        "<h2 class='sec'>6. Which object is called AI, which photographed</h2>"
+        "<p class='note'>Every photograph with its original, real-paste and AI-inserted versions. "
+        "Boxes are the detector's; colour is the system's call, the label gives the probability "
+        "and the ground truth. Wrong calls are dashed.</p>" + build_gallery()
+    )
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     shutil.copyfile("paper/figures/fig3_perturbation.png", OUT / "fig3_perturbation.png")
     body = "".join(
-        f() for f in (l3_section, composed_section, robustness_section, ood_section, vlm_section)
+        f()
+        for f in (
+            l3_section,
+            composed_section,
+            robustness_section,
+            ood_section,
+            vlm_section,
+            gallery_section,
+        )
     )
     page = (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         "<title>Week 4 · Origin systems, robustness, held-out domain</title>"
-        f"<style>{SITE_CSS}{CSS}</style></head><body>"
+        f"<style>{SITE_CSS}{CSS}{GALLERY_CSS}</style></head><body>"
         "<header><h1>Week 4 <span>· Origin systems, robustness, held-out domain</span></h1>"
         "<span class='muted'>Last updated 1 Dec 2026 · Ryan Wong · numbers come from "
         "paper/results/</span></header>"

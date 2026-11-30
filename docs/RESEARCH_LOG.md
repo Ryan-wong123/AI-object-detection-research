@@ -2353,6 +2353,19 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   Paper, briefing and slides updated to the CSV.
 - **Next:** the number of edits you rejected in your review (`[[TBD]]`); push the branches.
 
+## 2026-12-01: image comparison added to the week-4 page
+
+- **Why:** the first version of `docs/results/week4_summary` had tables and Figure 3 only; the author
+  expected to see which object is called AI and which photographed.
+- **What:** `scripts/build_week4_gallery.py` (called by `build_week4_page.py`) adds section 6: for the 90
+  COCO test photographs and the 77 Open Images photographs with an AI edit, the C1, C3 and C4 versions
+  side by side with the detector's boxes (Faster R-CNN, score >= 0.5, the same boxes as the VLM prompt).
+  Box colour = the composed system's call (L3 with pasted negatives, Platt on COCO val, p_AI >= 0.5);
+  label = p_AI, Qwen2.5-VL's call (COCO only) and the ledger truth; wrong calls dashed. Truth is
+  evaluation metadata, never a model input. 16 MB of 480 px thumbnails in `img/`.
+- **Check:** page served locally and inspected (images, boxes, labels render; 57 dashed wrong calls
+  in 2,841 boxes).
+
 ## 2026-12-01: L3 sham-box (C2) rate
 
 - **Code:** `cropcls.edit_box_rows` (config `task3_detection_natural.yaml`): CLIP feature of the planned

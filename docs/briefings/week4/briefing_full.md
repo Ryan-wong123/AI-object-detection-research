@@ -120,7 +120,9 @@ The VLM does not use the evidence: far below the 50.0% of the reference, and no 
 
 Figure 3 (`paper/figures/fig3_perturbation.png`) and the results pages are done:
 `docs/results/week4_summary/` (tables read from `paper/results/`) and `docs/results/week4_open_images/`
-(Open Images photographs with detector boxes); both are tabs of `docs/index.html`.
+(Open Images photographs with detector boxes); both are tabs of `docs/index.html`. The summary page
+also has an image comparison (section 6): each photograph's C1, C3 and C4 versions with every object
+boxed by the system's AI / photographed call, the probability, Qwen's call and the ground truth.
 
 ## Next steps
 
