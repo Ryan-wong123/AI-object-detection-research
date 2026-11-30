@@ -2256,3 +2256,25 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   handles both and the IoU check drops disagreeing masks; check the kept share after the download.
 - **Next:** download (about 150 MB), build, then `sample`, `plan`, `insert` (GPU), `detect`,
   `forensics`, `compose`, `scripts/evaluate_ood.py` [[TBD: not written yet]].
+
+## 2026-11-30: Open Images downloaded and converted (H4); chain started
+
+- **Download (explicit OK from the author):** `inlayfake openimages --download`: four annotation CSVs
+  (class list, validation segmentation, boxes, image labels), 160 candidate photos and 236 mask PNGs,
+  131 MB in `data/openimages` (git-ignored). Two bugs found with the real files and fixed: the class
+  list has no header row; image-level verdicts come from two verification sources.
+- **Build:** 100 photographs (110 processed, 10 skipped: no usable mask), 152 mask instances and 21
+  ignore boxes. Masks are full-image PNGs at the original resolution (e.g. 1600x1200 for a 1024x768
+  photo); stretching them to the image gave a mask/box IoU >= 0.7 for 94% of 81 masks checked by hand-
+  written test (first 60 photos).
+- **Deviation to flag:** the validation segmentation has **no masks for chair, bench, umbrella and
+  houseplant** (mask rows: dog 293, bottle 278, person 269, coffee cup 185, vase 85, mug 41, backpack
+  31, clock 20). The held-out set therefore has six insertable classes (backpack 21, bottle 34, clock
+  10, cup 32, dog 20, vase 35 instances) instead of ten. Paper §4 says so. Masks for the missing
+  classes (e.g. from a segmenter on the boxes) were not added.
+- **Run (started 20:41 local):** `plan` (Qwen3-VL placement), `insert` (SDXL, verify), `detect`,
+  `forensics`, `compose` on `configs/task4_openimages.yaml` (`/tmp`-style chain script in the temp
+  folder; run `task4_openimages`, work dir `data/inlayfake_oi`). `scripts/evaluate_ood.py` written
+  (COCO test restricted to the same classes vs Open Images; fits from COCO val); **not run, not yet
+  tested** because it needs these outputs.
+- **Next:** wait for the chain, run `evaluate_ood.py`, fill Table 5b.
