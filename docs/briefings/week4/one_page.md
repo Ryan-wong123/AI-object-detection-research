@@ -33,10 +33,11 @@ these classes), TruFor 0.880 vs 0.947, UnivFD 0.751 vs 0.738. The COCO-val thres
 16.4% of real objects vs 5.0% on COCO. Methods transfer, thresholds do not. One hand-crafted score rises
 unexplained (source-format shortcut untested).
 
-Origin-aware VLM prompts (H5): written; CPU reference that answers from the L3 evidence alone calls 50.0%
-[40.0, 60.0] of the 90 AI objects AI, 0.0% of 567 real and 8.9% of pasted objects (run
-task3_detection_natural). The Qwen2.5-VL row needs the GPU: [[TBD]].
+Origin-aware VLM prompts (H5, negative; run task3_detection_natural): the evidence alone (L3 p >= 0.5) calls
+50.0% [40.0, 60.0] of the 90 AI objects AI, 0.0% of 567 real and 8.9% of pasted objects. Qwen2.5-VL given the same
+probabilities calls only 3.3% [0.0, 7.8] AI (1.1% without evidence) and 60.0% photographed: the small VLM ignores
+the evidence. One model, one prompt.
 
 ## Next
 
-Run the Qwen2.5-VL origin-aware setting on the GPU (H5); Figure 3.
+Figure 3; L3 sham-box rate; week-4 results page.

@@ -1,7 +1,7 @@
 model,setting,condition,n,n_sources,any_ai,any_ai_lo,any_ai_hi
 evidence_only,origin_aware,C1,90,90,0.0,0.0,0.0
-evidence_only,origin_aware,C3,90,90,0.0889,0.0333,0.1444
-evidence_only,origin_aware,C4,90,90,0.5444,0.4444,0.6556
+evidence_only,origin_aware,C3,90,90,0.0889,0.0333,0.1556
+evidence_only,origin_aware,C4,90,90,0.5444,0.4444,0.6447
 florence2,grounded,C1,90,90,0.0,0.0,0.0
 florence2,grounded,C3,90,90,0.0,0.0,0.0
 florence2,grounded,C4,90,90,0.0,0.0,0.0
@@ -11,6 +11,9 @@ florence2,plain,C4,90,90,0.0,0.0,0.0
 qwen25vl,grounded,C1,90,90,0.0,0.0,0.0
 qwen25vl,grounded,C3,90,90,0.0111,0.0,0.0333
 qwen25vl,grounded,C4,90,90,0.0111,0.0,0.0333
+qwen25vl,origin_aware,C1,90,90,0.0222,0.0,0.0556
+qwen25vl,origin_aware,C3,90,90,0.0556,0.0111,0.1111
+qwen25vl,origin_aware,C4,90,90,0.1111,0.0444,0.1889
 qwen25vl,plain,C1,90,90,0.0,0.0,0.0
 qwen25vl,plain,C3,90,90,0.0,0.0,0.0
 qwen25vl,plain,C4,90,90,0.0,0.0,0.0
