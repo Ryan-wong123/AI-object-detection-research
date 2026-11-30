@@ -1,6 +1,6 @@
 # InlayFake: Week 4 (started 27 Nov 2026)
 
-27 Nov 2026 · Ryan Wong
+27 Nov 2026 · last updated 1 Dec 2026 · Ryan Wong
 
 Week 4 adds the L3 crop classifier, composed detector + origin systems (joint AP, calibration,
 abstention), robustness tests, the Open Images held-out domain (H4) and the origin-aware VLM
@@ -27,6 +27,12 @@ Robustness (test, run task4_robustness; thresholds fitted on clean val): L3 AURO
 Composed systems call only 2-27% of found AI objects AI at JPEG 50 (60-90% clean): the ranking
 mostly survives, the decision threshold does not. No augmentation training tried.
 
+Open Images (97 photographs, 77 verified AI objects, six classes; run task4_openimages, nothing fitted
+there): L3 AUROC 0.892 [0.852, 0.924] vs 0.967 on COCO (intervals overlap; COCO has only 10 AI objects in
+these classes), TruFor 0.880 vs 0.947, UnivFD 0.751 vs 0.738. The COCO-val threshold falsely accuses
+16.4% of real objects vs 5.0% on COCO. Methods transfer, thresholds do not. One hand-crafted score rises
+unexplained (source-format shortcut untested).
+
 ## Next
 
-Download Open Images, run the stages (SDXL) and compare with COCO (H4 source domain); then the origin-aware VLM prompts.
+Origin-aware VLM prompts and caption evaluation (H5, GPU); Figure 3.
