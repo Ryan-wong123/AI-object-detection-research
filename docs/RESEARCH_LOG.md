@@ -2318,3 +2318,17 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
 - **Not done:** the Qwen2.5-VL origin-aware row (GPU). Command in the paper's Table 6 caption and the
   briefing. H5 stays open until that row exists.
 - **Next:** run Qwen2.5-VL origin_aware on the laptop, then `evaluate_origin.py`; fill the `[[TBD]]` row.
+
+## 2026-12-01: Qwen2.5-VL origin-aware run (H5): negative
+
+- **Run:** `python -m inlayfake vlm --config configs/task4_vlm.yaml` on the laptop GPU (270 images, about
+  30 min, 7-9 s per image), then `evaluate_origin.py` (run task3_detection_natural).
+- **Result:** with the L3 probabilities in the prompt Qwen2.5-VL calls 3.3% [0.0, 7.8] of 90 AI objects
+  AI, 60.0% photographed, 5.6% unknown, 31.1% not mentioned; 0.2% of 567 real and 3.3% of 90 pasted
+  objects AI; 2.2% of C1 images any AI claim. Grounded without evidence was 1.1% / 55.6%; evidence alone
+  50.0%. Claim counts: 1,562 photographed, 163 unknown, 23 ai.
+- **Interpretation:** the 3B model mostly ignores the evidence. H5 (grounding evidence reduces false
+  origin claims) is not supported in this form; reported as a negative finding. Untested: larger VLMs,
+  a prompt that says what the probability means, fine-tuning.
+- **Records:** PAPER Table 6 row + finding + Status box, `paper/results/task3_vlm_*.csv`, briefing.
+- **Next:** Figure 3; L3 sham-box rate; week-4 results page; paper pass.
