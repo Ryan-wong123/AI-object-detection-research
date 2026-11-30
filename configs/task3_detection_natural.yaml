@@ -24,6 +24,7 @@ viewer:
 cropcls:                               # L3 crop classifier (week 4); CLIP features from the univfd pass
   variants: [crop_cls, crop_cls_paste] # paste = C3 pasted real objects also count as negatives
   c_grid: [0.01, 0.1, 1.0, 10.0]       # chosen on val AUROC
+  edit_box_rows: true                  # also score the planned edit boxes (C2 sham-box flag rate)
 compose:                               # composed systems (week 4): crops at the detectors' boxes
   splits: [val, test]                  # val: calibration + abstention threshold; test: the numbers
   conditions: [C1, C2, C3, C4]

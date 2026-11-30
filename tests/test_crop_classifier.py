@@ -1,6 +1,7 @@
 """L3 crop classifier on synthetic features: labels, train-only fit, scores in the H3 format."""
 
 import numpy as np
+import pytest
 
 from inlayfake.eval.forensic_origin import modes_for, object_scores
 from inlayfake.forensics.crop_classifier import fit, label_for, score_rows
@@ -65,3 +66,16 @@ def test_fit_uses_train_only():
     except SystemExit:
         return
     raise AssertionError("fit must refuse when the train split is empty")
+
+
+def test_edit_box_row_matches_object_logit_and_h3_modes():
+    from inlayfake.stages.cropcls import edit_box_row
+
+    rng = np.random.default_rng(0)
+    model = {"w": rng.normal(size=8).astype(np.float32), "b": 0.3}
+    f = rng.normal(size=8).astype(np.float32) * 5  # unnormalised, like a CLIP output
+    row = edit_box_row({"image_id": "x"}, [1, 2, 3, 4], f, model)
+    z = float(f / np.linalg.norm(f) @ model["w"] + model["b"])
+    assert row["level"] == "edit_box" and row["scores"]["crop_logit"] == pytest.approx(z)
+    for method in ("crop_cls", "crop_cls_paste"):
+        assert modes_for(method) == {"crop": ("instance", "crop_logit")}  # key the box row carries

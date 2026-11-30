@@ -51,12 +51,13 @@ Downloaded (131 MB) and converted: 100 photographs, 152 labelled instances, 21 i
 
 | Item | Value |
 |---|---|
-| L3 AUROC, AI vs real objects (test, 90 vs 2,580) | 0.976 [0.959, 0.988]; 0.979 [0.963, 0.992] with pasted objects as training negatives <!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, file:paper/results/task3_h3_origin.csv --> |
-| L3 AUROC vs C3 pasted real objects | 0.782 [0.727, 0.838]; 0.881 [0.835, 0.926] with pastes in training <!-- same --> |
+| L3 AUROC, AI vs real objects (test, 90 vs 2,580) | 0.976 [0.959, 0.988]; 0.979 [0.959, 0.992] with pasted objects as training negatives <!-- run:task3_detection_natural, cropcls 2026-11-26T16:52:43Z, file:paper/results/task3_h3_origin.csv --> |
+| L3 AUROC vs C3 pasted real objects | 0.782 [0.727, 0.838]; 0.881 [0.838, 0.923] with pastes in training <!-- same --> |
 | L3 false accusation at the val 80%-TPR threshold | 4.1% / 4.2% of real objects; 58.9% / 37.8% of pasted objects <!-- same --> |
-| L3 C2 sham-box flag rate | [[TBD: needs crop features of the edit boxes]] |
+| L3 C2 sham-box flag rate (80%-TPR threshold) | 66.7% [56.7, 76.7]; 64.4% [54.4, 74.4] with pasted negatives; the AI objects' own boxes 88.9% / 87.8% <!-- run:task3_detection_natural, cropcls (edit_box_rows) + evaluate_origin 2026-12-01, file:paper/results/task3_h3_origin.csv --> |
 
-Caveat: 249 training positives, one generator (SDXL), best C at the edge of the grid.
+Caveat: 249 training positives, one generator (SDXL), best C at the edge of the grid. L3 also flags
+repainted background (sham boxes), so part of its signal is editing, not AI objects.
 
 | Composed systems, test (L3 on predicted boxes) | Value |
 |---|---|
@@ -89,14 +90,14 @@ restricted to the same classes (only 10 AI objects there, wide intervals).
 
 | Item | COCO (six classes) | Open Images |
 |---|---|---|
-| L3 AUROC (photographed negatives) | 0.967 [0.892, 0.999] | 0.892 [0.852, 0.924] <!-- run:task4_openimages, evaluate_ood 2026-11-30T16:17:06Z, files:paper/results/task4_ood_*.csv --> |
-| TruFor region-mean AUROC | 0.947 [0.868, 0.992] | 0.880 [0.843, 0.909] <!-- same --> |
+| L3 AUROC (photographed negatives) | 0.967 [0.892, 0.999] | 0.892 [0.853, 0.924] <!-- run:task4_openimages, evaluate_ood 2026-11-30T16:17:06Z, files:paper/results/task4_ood_*.csv --> |
+| TruFor region-mean AUROC | 0.948 [0.869, 0.992] | 0.881 [0.843, 0.909] <!-- same --> |
 | UnivFD crop AUROC | 0.738 | 0.751 <!-- same --> |
-| L3 false accusation at val 80%-TPR threshold | 5.0% [0.9, 11.7] | 16.4% [11.5, 22.7] <!-- same --> |
-| Composed: photographed / AI found called AI | 0.0% / 3-7 objects | 0.0-1.2% / 54-66% <!-- same --> |
+| L3 false accusation at val 80%-TPR threshold | 5.0% [1.0, 11.7] | 16.5% [11.5, 22.7] <!-- same --> |
+| Composed: photographed / AI found called AI | 0.0% / 3-7 objects | 0.0-1.2% / 54-67% <!-- same --> |
 
 Finding: methods and ranking transfer, val-fitted thresholds do not (as for post-processing). The AUROC
-drop is not shown to be significant (intervals overlap). The JPEG-bag score rises (0.587 to 0.816) with
+drop is not shown to be significant (intervals overlap). The JPEG-bag score rises (0.587 to 0.817) with
 77% false accusation; a source-format shortcut is a candidate, not tested. Detector AP is higher on
 Open Images (label set), no conclusion on detector robustness. Limits: six classes, one generator, no
 label audit.
@@ -117,9 +118,13 @@ only); Florence-2 cannot follow the instruction and stays on plain and grounded.
 
 The VLM does not use the evidence: far below the 50.0% of the reference, and no fewer false-real claims. H5 is not supported in this form (one small 4-bit VLM, one prompt).
 
+Figure 3 (`paper/figures/fig3_perturbation.png`) and the results pages are done:
+`docs/results/week4_summary/` (tables read from `paper/results/`) and `docs/results/week4_open_images/`
+(Open Images photographs with detector boxes); both are tabs of `docs/index.html`.
+
 ## Next steps
 
-1. Figure 3; L3 sham-box rate; week-4 results page; paper pass.
+1. The number of edits rejected in the author's review (`[[TBD]]`); push the branches; paper pass.
 
 ## To discuss
 
