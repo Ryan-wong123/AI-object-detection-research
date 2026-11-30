@@ -36,7 +36,7 @@ from inlayfake.eval.forensic_origin import method_rows, object_scores
 from inlayfake.eval.joint_ap import joint_ap
 from inlayfake.forensics.crop_classifier import load_objects, score_rows
 from inlayfake.runlog import write_run_info
-from inlayfake.stages.common import load_coco, load_records, run_dir
+from inlayfake.stages.common import load_records, run_dir
 from inlayfake.stages.compose import load_scores
 from inlayfake.stages.detect import load_detections
 from inlayfake.stages.evaluate import _write_csv
@@ -203,8 +203,7 @@ def main() -> int:
         for i in r.instances
         if not i.iscrowd and i.category != "person" and i.origin.value != "real_pasted"
     }
-    ids = load_coco(ccfg).cat_id
-    cat_ids = sorted(ids[c] for c in classes)
+    cat_ids = sorted(classes)  # category names, as the AP functions expect
     print(f"[ood] classes: {sorted(classes)}", flush=True)
     recs_c = [
         r

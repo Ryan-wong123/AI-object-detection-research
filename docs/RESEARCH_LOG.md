@@ -2278,3 +2278,27 @@ Source: author's `summary.md`, saved as `paper/results/task1_real_baseline_summa
   (COCO test restricted to the same classes vs Open Images; fits from COCO val); **not run, not yet
   tested** because it needs these outputs.
 - **Next:** wait for the chain, run `evaluate_ood.py`, fill Table 5b.
+
+## 2026-12-01: Open Images held-out domain evaluated (H4, source-domain axis)
+
+- **Run task4_openimages:** `insert` finished 23:47 (about 2.75 h, several rounds), `detect` 23:58,
+  `forensics` 00:05, `compose` 00:09. Ledger: C0 and C1 97 photographs, C2/C3/C4 77 each (20 of 97
+  photographs got no verified edit). `scripts/evaluate_ood.py` first run gave AP 0.0 everywhere: the
+  AP functions take category names and I passed COCO ids; fixed, re-run (2026-11-30T16:17:06Z UTC).
+  Origin tables were unaffected.
+- **Setup:** nothing fitted on Open Images; COCO test restricted to the six classes present, so the
+  COCO side has only 10 AI objects (wide intervals).
+- **Result:** L3 AUROC 0.892 [0.852, 0.924] (photographed negatives) / 0.902 (with pastes) vs 0.967 /
+  0.972 on COCO; TruFor 0.880 vs 0.947; UnivFD 0.751 vs 0.738. COCO and Open Images intervals overlap,
+  so the AUROC drop is not shown to be significant. L3 false accusation at the val 80%-TPR threshold
+  16.4% [11.5, 22.7] vs 5.0%; TruFor 18.9% vs 7.9%; TPR at val 5% FPR held (0.87 vs 0.90). Composed
+  systems: photographed called AI 0.0-1.2%, AI found called AI 54-66% (n 33-59; COCO has 3-7, not
+  comparable), coverage 86-93%. Detector AP higher on Open Images (e.g. RT-DETR originals 0.853 vs
+  0.465), reflecting the six-class label set; original-vs-AI gap mixed in sign.
+- **Surprise / untested:** the JPEG-bag hand-crafted score rises 0.587 -> 0.816 on Open Images but with
+  77% false accusation. Possible source-format shortcut (different JPEG history before the q=95
+  re-encode); not tested.
+- **Conclusion for H4:** methods and ranking transfer, val-fitted thresholds do not (same as the
+  post-processing axis). Limits: six classes, one generator, no label audit, class mix differs.
+- **Records:** `paper/results/task4_ood_*.csv`, PAPER Table 5b + finding, Status box, week-4 briefing.
+- **Next:** origin-aware VLM prompts + caption evaluation (H5, GPU); Figure 3; L3 sham-box rate.

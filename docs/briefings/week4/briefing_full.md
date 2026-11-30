@@ -1,6 +1,6 @@
 # InlayFake: Week 4 progress (started 27 Nov 2026)
 
-Last updated 27 Nov 2026 · Ryan Wong
+Last updated 1 Dec 2026 · Ryan Wong
 
 Briefing for the project professor. Branch `week-4-robustness-openimages`. GPU stages run on the
 RTX 4070 laptop (8 GB). Week 3 was merged into `main` on 27 Nov (the author reviewed the
@@ -40,7 +40,7 @@ New stage `postproc` builds a derived test-only benchmark (2,274 images; JPEG 95
 blur, screenshot); detectors, forensics and composed systems are re-run on it, with every threshold,
 weight and calibration fitted on clean val (`scripts/evaluate_robustness.py`, about 2 h on CPU).
 
-### 4. Open Images adapter (30 Nov, code only)
+### 4. Open Images held-out domain (30 Nov - 1 Dec)
 
 New stage `openimages` converts about 100 Open Images validation photos to COCO format so the
 existing stages run unchanged (masks to instances, unmasked boxes and unverified classes to ignore
@@ -76,15 +76,34 @@ Caveat: 249 training positives, one generator (SDXL), best C at the edge of the 
 
 Robustness finding: rankings mostly survive, thresholds do not (scores shift, systems go silent under
 JPEG; more false accusations under resize). TruFor loses most. No augmentation training tried; C2
-sham boxes not in the derived set; Open Images not done.
+sham boxes not in the derived set.
 
 Note: the abstention target was 5% in the first run and did not bind (full-coverage risk 1-2%);
 it was changed to 1% after seeing that, and the paper says so. Results are conditional on detection
 and the pasted-object counts are small.
 
+### Open Images results (held-out source domain)
+
+97 photographs, 77 with a verified SDXL edit, six classes. Nothing fitted on Open Images; COCO test
+restricted to the same classes (only 10 AI objects there, wide intervals).
+
+| Item | COCO (six classes) | Open Images |
+|---|---|---|
+| L3 AUROC (photographed negatives) | 0.967 [0.892, 0.999] | 0.892 [0.852, 0.924] <!-- run:task4_openimages, evaluate_ood 2026-11-30T16:17:06Z, files:paper/results/task4_ood_*.csv --> |
+| TruFor region-mean AUROC | 0.947 [0.868, 0.992] | 0.880 [0.843, 0.909] <!-- same --> |
+| UnivFD crop AUROC | 0.738 | 0.751 <!-- same --> |
+| L3 false accusation at val 80%-TPR threshold | 5.0% [0.9, 11.7] | 16.4% [11.5, 22.7] <!-- same --> |
+| Composed: photographed / AI found called AI | 0.0% / 3-7 objects | 0.0-1.2% / 54-66% <!-- same --> |
+
+Finding: methods and ranking transfer, val-fitted thresholds do not (as for post-processing). The AUROC
+drop is not shown to be significant (intervals overlap). The JPEG-bag score rises (0.587 to 0.816) with
+77% false accusation; a source-format shortcut is a candidate, not tested. Detector AP is higher on
+Open Images (label set), no conclusion on detector robustness. Limits: six classes, one generator, no
+label audit.
+
 ## Next steps
 
-1. Step 4 (in progress): download Open Images, run the stages and write `evaluate_ood.py` (H4 source domain); then the origin-aware VLM prompts.
+1. Origin-aware VLM prompts and caption evaluation (H5, GPU); Figure 3; L3 sham-box rate.
 
 ## To discuss
 
